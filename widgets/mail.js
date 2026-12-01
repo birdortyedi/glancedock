@@ -16,38 +16,43 @@ const GMAIL_EVERY = 120; // seconds
 // can't report unread counts on Linux, so Outlook and Teams count their
 // notifications still in the list; Gmail counts unread mail in the Primary
 // inbox, read with your Online Accounts login (helpers/gmail_unread.py).
-// Click opens or focuses the app (Gmail opens in the browser).
+// Click opens or focuses the app (Gmail opens in the browser if there's no
+// Gmail app). These apps then stay out of the main apps' "+N".
 export class MailWidget extends Widget {
     constructor(ctx) {
         super(ctx);
         this.actor = new St.BoxLayout({style_class: 'glance-apps', y_align: Clutter.ActorAlign.CENTER});
         this._cancellable = new Gio.Cancellable();
         this._services = [
-            this._app('Outlook', /outlook/i, /outlook\.(office|live|cloud)|eoficlgicibekocmfdomjbfnjmehnhcd/),
-            this._app('Teams', /teams/i, /teams\.(microsoft|live|cloud)|microsoft teams|cifhbcnohmdccbgoicgdjpfamggdegmo/),
-            this._gmail(),
+            this._app('Outlook', /outlook/i, {pattern: /outlook\.(office|live|cloud)|eoficlgicibekocmfdomjbfnjmehnhcd/}),
+            this._app('Teams', /teams/i, {pattern: /teams\.(microsoft|live|cloud)|microsoft teams|cifhbcnohmdccbgoicgdjpfamggdegmo/}),
+            this._app('Gmail', /^gmail$/i, {gmail: true, count: null}, 'https://mail.google.com/mail/'),
         ].filter(Boolean);
         this._services.forEach(s => this.actor.add_child(s.button));
         this.every(2, () => this._syncNotifications()); // as the notifications bell
         this.every(GMAIL_EVERY, () => this._checkGmail());
     }
 
-    // An installed app whose name matches, counted by the notifications whose
-    // text (source, title, body: Brave puts the site there) matches `pattern`.
-    _app(label, name, pattern) {
+    // The installed app whose name matches, or else `url` in the browser.
+    // Outlook and Teams are counted by the notifications whose text (source,
+    // title, body: Brave puts the site there) matches `pattern`.
+    _app(label, name, extra, url = null) {
         const info = Gio.AppInfo.get_all().find(a => a.should_show() && name.test(a.get_name()));
-        if (!info)
+        if (!info && !url)
             return null;
-        const app = Shell.AppSystem.get_default().lookup_app(info.get_id());
-        const s = {label, pattern, count: 0};
-        s.button = this._button(info.get_icon(), () => (app ? app.activate() : info.launch([], null)), s);
-        return s;
-    }
-
-    _gmail() {
-        const s = {label: 'Gmail', count: null, gmail: true};
-        const icon = new Gio.ThemedIcon({names: ['goa-account-google', 'mail-unread-symbolic']});
-        s.button = this._button(icon, () => Gio.AppInfo.launch_default_for_uri('https://mail.google.com/mail/', null), s);
+        const app = info && Shell.AppSystem.get_default().lookup_app(info.get_id());
+        if (app)
+            this.ctx.ownApps.add(app.get_id());
+        const s = {label, count: 0, ...extra};
+        const gicon = info?.get_icon() ?? new Gio.ThemedIcon({names: ['goa-account-google', 'mail-unread-symbolic']});
+        s.button = this._button(gicon, () => {
+            if (app)
+                app.activate();
+            else if (info)
+                info.launch([], null);
+            else
+                Gio.AppInfo.launch_default_for_uri(url, null);
+        }, s);
         return s;
     }
 

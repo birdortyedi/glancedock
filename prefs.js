@@ -36,7 +36,7 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         toggle(widgets, 'show-todos', 'Todos', 'Next task from ~/.config/glancedock/todos.md');
         toggle(widgets, 'show-notes', 'Notes', 'Quick notes in Inbox.md, opened in Obsidian');
         toggle(widgets, 'show-terminal', 'Terminal', 'A drop-up terminal with tabs; right-click for ssh to your machines');
-        toggle(widgets, 'show-folders', 'Folders', 'Home and your Files bookmarks, one click away');
+        toggle(widgets, 'show-folders', 'Files', 'Click to open Files; right-click for Home and your Files bookmarks');
         toggle(widgets, 'show-pomodoro', 'Pomodoro', 'Click to start or pause, right-click to reset');
         toggle(widgets, 'show-media', 'Now playing');
         toggle(widgets, 'show-ai', 'AI usage', 'A bar per limit (Claude Code, Antigravity, Gemini CLI); click for details');

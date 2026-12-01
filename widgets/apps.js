@@ -52,11 +52,13 @@ export class AppsWidget extends Widget {
             .map(id => this._appSystem.lookup_app(id)).filter(Boolean);
     }
 
-    // Open apps without their own button: apps that aren't main ones, plus
-    // main apps fit() had to hide for lack of room.
+    // Open apps without their own button: apps that aren't main ones (nor
+    // shown by another widget, like Files or Outlook), plus main apps fit()
+    // had to hide for lack of room.
     _otherApps() {
         const main = this._mainApps();
-        return [...this._appSystem.get_running().filter(app => !main.includes(app)), ...(this._overflow ?? [])];
+        return [...this._appSystem.get_running().filter(app => !main.includes(app) && !this.ctx.ownApps.has(app.get_id())),
+            ...(this._overflow ?? [])];
     }
 
     _syncOthers() {

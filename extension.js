@@ -324,6 +324,7 @@ class Dock {
             settings: this._settings,
             alerts: this.alerts,
             fitApps: () => this._queueFit(),
+            ownApps: new Set(), // app ids with their own button, kept out of "+N"
             barTop: () => this._barTop, // where the bar starts (it can sit above a dock)
             use12h: this._iface.get_string('clock-format') === '12h',
         };
