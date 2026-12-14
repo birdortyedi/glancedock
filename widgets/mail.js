@@ -16,8 +16,8 @@ const GMAIL_EVERY = 120; // seconds
 // can't report unread counts on Linux, so Outlook and Teams count their
 // notifications still in the list; Gmail counts unread mail in the Primary
 // inbox, read with your Online Accounts login (helpers/gmail_unread.py).
-// Click opens or focuses the app (Gmail opens in the browser if there's no
-// Gmail app). These apps then stay out of the main apps' "+N".
+// Click opens or focuses the app; Gmail opens in your default browser. Outlook
+// and Teams then stay out of the main apps' "+N".
 export class MailWidget extends Widget {
     constructor(ctx) {
         super(ctx);
@@ -26,18 +26,19 @@ export class MailWidget extends Widget {
         this._services = [
             this._app('Outlook', /outlook/i, {pattern: /outlook\.(office|live|cloud)|eoficlgicibekocmfdomjbfnjmehnhcd/}),
             this._app('Teams', /teams/i, {pattern: /teams\.(microsoft|live|cloud)|microsoft teams|cifhbcnohmdccbgoicgdjpfamggdegmo/}),
-            this._app('Gmail', /^gmail$/i, {gmail: true, count: null}, 'https://mail.google.com/mail/'),
+            this._app('Gmail', null, {gmail: true, count: null}, 'https://mail.google.com/mail/'),
         ].filter(Boolean);
         this._services.forEach(s => this.actor.add_child(s.button));
         this.every(2, () => this._syncNotifications()); // as the notifications bell
         this.every(GMAIL_EVERY, () => this._checkGmail());
     }
 
-    // The installed app whose name matches, or else `url` in the browser.
+    // The installed app whose name matches, or else (or with no name) `url`
+    // in the default browser.
     // Outlook and Teams are counted by the notifications whose text (source,
     // title, body: Brave puts the site there) matches `pattern`.
     _app(label, name, extra, url = null) {
-        const info = Gio.AppInfo.get_all().find(a => a.should_show() && name.test(a.get_name()));
+        const info = name && Gio.AppInfo.get_all().find(a => a.should_show() && name.test(a.get_name()));
         if (!info && !url)
             return null;
         const app = info && Shell.AppSystem.get_default().lookup_app(info.get_id());
