@@ -2,7 +2,7 @@
 <schemalist>
   <schema id="org.gnome.shell.extensions.glancedock" path="/org/gnome/shell/extensions/glancedock/">
     <key name="dock-height" type="i">
-      <default>60</default>
+      <default>54</default>
       <range min="40" max="100"/>
       <summary>Height of the bar in pixels</summary>
     </key>
