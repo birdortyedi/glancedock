@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -8,10 +9,13 @@ import {Widget} from '../lib/widget.js';
 
 // The timer's state, at module level so a running block survives a screen
 // lock (GNOME turns the extension off and on) and the bar rebuilding.
-const state = {phase: 'focus', running: false, remaining: null, endAt: 0, full: null};
+// `silenced`: whether the timer turned notifications off (so it only turns
+// back on what it turned off).
+const state = {phase: 'focus', running: false, remaining: null, endAt: 0, full: null, silenced: false};
 
 // Click to start or pause, right-click to reset. A finished focus block
-// starts the break; a finished break waits for you.
+// starts the break; a finished break waits for you. While a focus block
+// runs, notifications are silenced (Do Not Disturb), if pomodoro-silence is on.
 export class PomodoroWidget extends Widget {
     constructor(ctx) {
         super(ctx);
@@ -35,9 +39,23 @@ export class PomodoroWidget extends Widget {
             const left = this._left();
             const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
             const what = state.phase === 'focus' ? 'focus' : 'break';
-            return `${time} of ${what} left\nClick to ${state.running ? 'pause' : 'start'}, right-click to reset`;
+            const quiet = state.silenced ? '\nNotifications are silenced until the break' : '';
+            return `${time} of ${what} left${quiet}\nClick to ${state.running ? 'pause' : 'start'}, right-click to reset`;
         });
+        this._notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
         this.every(1, () => this._tick());
+    }
+
+    // Do Not Disturb while a focus block runs; your own setting is left alone.
+    _syncSilence(keep = true) {
+        const want = keep && state.running && state.phase === 'focus' && this.ctx.settings.get_boolean('pomodoro-silence');
+        if (want && !state.silenced && this._notifications.get_boolean('show-banners')) {
+            this._notifications.set_boolean('show-banners', false);
+            state.silenced = true;
+        } else if (!want && state.silenced) {
+            this._notifications.set_boolean('show-banners', true);
+            state.silenced = false;
+        }
     }
 
     _length(phase = state.phase) {
@@ -78,6 +96,7 @@ export class PomodoroWidget extends Widget {
             if (state.phase === 'focus') {
                 state.phase = 'break';
                 this._start(this._length());
+                this._syncSilence(); // before the banner, so it shows
                 Main.notify('Focus block done', `Take ${this._length() / 60} minutes.`);
             } else {
                 state.phase = 'focus';
@@ -100,5 +119,14 @@ export class PomodoroWidget extends Widget {
         const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
         this._stat.set(1 - left / total, clock, state.phase === 'break' ? 'warn' : 'ok');
         this._stat.actor[state.running ? 'add_style_class_name' : 'remove_style_class_name']('glance-running');
+        this._syncSilence();
+    }
+
+    // A screen lock turns the extension off too: keep the quiet through it,
+    // but never leave notifications off once the bar is really gone.
+    destroy() {
+        if (!Main.sessionMode.isLocked)
+            this._syncSilence(false);
+        super.destroy();
     }
 }

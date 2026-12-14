@@ -23,6 +23,7 @@ import {MailWidget} from './widgets/mail.js';
 import {NotificationsWidget} from './widgets/notifications.js';
 import {PomodoroWidget} from './widgets/pomodoro.js';
 import {PowerWidget} from './widgets/power.js';
+import {ClipboardWidget} from './widgets/clipboard.js';
 import {ScreenshotWidget} from './widgets/screenshot.js';
 import {StorageWidget} from './widgets/storage.js';
 import {SystemWidget} from './widgets/system.js';
@@ -43,6 +44,7 @@ const WIDGETS = [
     ['notes', 'work', NotesWidget],
     ['terminal', 'work', TerminalWidget],
     ['screenshot', 'work', ScreenshotWidget],
+    ['clipboard', 'work', ClipboardWidget],
     ['folders', 'work', FoldersWidget],
     ['drive', 'work', DriveWidget],
     ['mail', 'mail', MailWidget],

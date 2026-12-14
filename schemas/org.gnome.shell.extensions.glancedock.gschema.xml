@@ -34,6 +34,7 @@
     </key>
     <key name="show-folders" type="b"><default>true</default><summary>Show the folders button</summary></key>
     <key name="show-notifications" type="b"><default>true</default><summary>Show notifications and Do Not Disturb</summary></key>
+    <key name="show-clipboard" type="b"><default>true</default><summary>Show clipboard history</summary></key>
     <key name="show-screenshot" type="b"><default>true</default><summary>Show the screenshot button</summary></key>
     <key name="show-mail" type="b"><default>true</default><summary>Show Outlook, Teams and Gmail</summary></key>
     <key name="show-notes" type="b"><default>true</default><summary>Show quick notes</summary></key>
@@ -61,6 +62,7 @@
       <default>false</default>
       <summary>Show temperatures in Fahrenheit</summary>
     </key>
+    <key name="pomodoro-silence" type="b"><default>true</default><summary>Silence notifications during a focus block</summary></key>
     <key name="pomodoro-work-minutes" type="i">
       <default>25</default>
       <range min="1" max="180"/>

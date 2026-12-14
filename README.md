@@ -16,11 +16,12 @@ The bar runs left to right with its spare room shared evenly between the section
 **Left: music, then what you're working on.**
 
 - **Now playing**: any MPRIS player (Spotify, Firefox, Chrome, mpv). It keeps a fixed width and says "Nothing playing" when idle; click the track to bring its player forward, or to open Spotify when idle.
-- **Pomodoro**: click to start or pause, right-click to reset.
+- **Pomodoro**: click to start or pause, right-click to reset. While a focus block runs, notifications are silenced (Do Not Disturb) and come back for the break; your own Do Not Disturb setting is left alone. Turn this off in Preferences → Silence notifications while focusing.
 - **Todos**: how many tasks you've done, with a progress bar. Click it to see, tick and add tasks.
 - **Notes**: click the note icon to jot something down. Notes go to `~/Notes/Inbox.md`, and **Open in Obsidian** opens them there.
 - **Terminal**: click to slide a terminal up from the bar, and click again to hide it. Right-click for your open terminals, a new one, or ssh to your machines.
 - **Screenshot**: opens GNOME's screenshot tool for an area, a window or the screen, as a picture or a recording.
+- **Clipboard history**: click for the last 10 texts you copied; click one to copy it again. Kept in memory only (never saved to disk, gone when you log out), and copies a password manager marks as secret are never kept.
 - **Files**: click to open or focus Files (lit while it's open); right-click for Home and your Files bookmarks (including Google Drive), each opening in Files.
 - **Google Drive**: from Settings → Online Accounts; click to open it in Files.
 - **Mail & chat**: Outlook, Teams and Gmail. Outlook and Teams show how many of their notifications are waiting (their web apps can't report unread counts on Linux); Gmail shows unread mail in your Primary inbox, read with your Google account from Settings → Online Accounts (Mail on). Click to open or focus each one; Gmail opens in your default browser. Files, Outlook and Teams have their own buttons, so they stay out of the main apps' "+N".

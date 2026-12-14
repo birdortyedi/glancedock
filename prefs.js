@@ -53,6 +53,7 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         toggle(widgets, 'show-power', 'Power menu', 'Lock, suspend, log out, restart and power off');
         toggle(widgets, 'show-notifications', 'Notifications', 'How many are waiting; click for the list and Do Not Disturb');
         toggle(widgets, 'show-screenshot', 'Screenshot', 'Opens GNOME’s screenshot and recording tool');
+        toggle(widgets, 'show-clipboard', 'Clipboard history', 'The last 10 texts you copied, in memory only');
         toggle(widgets, 'show-toggles', 'Show desktop', 'Minimizes every window; click again to bring them back');
 
         const layout = group('Placement');
@@ -113,6 +114,7 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         toggle(weather, 'weather-fahrenheit', 'Fahrenheit');
 
         const productivity = group('Pomodoro');
+        toggle(productivity, 'pomodoro-silence', 'Silence notifications while focusing', 'Do Not Disturb during each focus block, back on for the break');
         number(productivity, 'pomodoro-work-minutes', 'Focus length', 'Minutes', 1, 180, 5);
         number(productivity, 'pomodoro-break-minutes', 'Break length', 'Minutes', 1, 60, 1);
 
