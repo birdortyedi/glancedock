@@ -64,6 +64,41 @@ def test_claude_limit():
     assert u.short_duration(timedelta(minutes=125)) == "2h"
 
 
+def test_claude_plan():
+    with tempfile.TemporaryDirectory() as tmp:
+        u.CLAUDE_PLAN = Path(tmp) / "plan-usage-history.json"
+
+        def reading(ago, **used):
+            t = int((NOW - ago).timestamp() * 1000)
+            u.CLAUDE_PLAN.write_text(json.dumps({"version": 2, "samples": [
+                {"t": 0, "u": {"fh": 99, "sd": 99}}, {"t": t, "u": used}]}))
+            plan = u.claude_plan(NOW)
+            return plan and plan[1]
+        assert reading(timedelta(minutes=5), fh=34, sd=58) == {"fh": 34, "sd": 58}
+        # Five hours on, the session limit has started over; the weekly one hasn't.
+        assert reading(timedelta(hours=6), fh=34, sd=58) == {"fh": 0, "sd": 58}
+        assert reading(timedelta(days=8), fh=34, sd=58) == {"fh": 0, "sd": 0}
+        assert reading(timedelta(minutes=5), fh=None) is None  # a format we don't know
+        for odd in ("", "[]", '{"samples": []}', '{"samples": [3]}'):
+            u.CLAUDE_PLAN.write_text(odd)
+            assert u.claude_plan(NOW) is None, odd
+
+
+def test_claude_limit_marks_its_window():
+    saved = u.claude_project_dirs, u.claude_plan, u.claude_limit
+    try:
+        u.claude_project_dirs = lambda: []
+        u.claude_plan = lambda now: (now, {"fh": 90, "sd": 40})
+        for kind, want in (("five_hour", [100, 40]), ("seven_day", [90, 100])):
+            u.claude_limit = lambda dirs, now: (now + timedelta(hours=2), kind)
+            windows = u.claude_provider(None, NOW)["windows"]
+            assert [w["used"] for w in windows] == want, windows
+            # Only the limit that was hit has a reset time (and so an alert).
+            assert [bool(w["exhaust_at"]) for w in windows] == [n == 100 for n in want], windows
+    finally:
+        u.claude_project_dirs, u.claude_plan, u.claude_limit = saved
+
+
 if __name__ == "__main__":
     for name, check in list(globals().items()):
         if name.startswith("test_"):

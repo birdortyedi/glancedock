@@ -15,8 +15,8 @@ import {Widget} from '../lib/widget.js';
 // the extension off and on) doesn't repeat them.
 const warned = new Set();
 
-// AI limits at a glance, drawn like the GPUs: one thin bar per limit (Claude
-// Code, Gemini and AG Claude in Antigravity, Gemini CLI, your own scripts),
+// AI limits at a glance, drawn like the GPUs: one thin bar per limit (Claude's
+// session and week, Gemini and AG Claude in Antigravity, Gemini CLI, your own scripts),
 // filled to how much is used, then the highest percentage. Click for a card
 // with each limit's usage, reset time and details. Data comes from
 // helpers/ai_usage.py.
@@ -96,9 +96,11 @@ export class AiWidget extends Widget {
         for (const row of this._rows)
             this._strip.add_child(limitBar(row));
         const limited = this._rows.filter(r => r.limit);
-        const top = limited.filter(r => !r.stale).sort((a, b) => b.fraction - a.fraction)[0];
+        // The fullest limit; old readings (dimmed bars) only count when there's nothing newer.
+        const top = limited.sort((a, b) => a.stale - b.stale || b.fraction - a.fraction)[0];
         const crit = this._rows.some(r => r.level === 'crit');
-        setText(this._summary, crit ? 'limit' : top ? `${Math.round(top.fraction * 100)}%` : 'ok');
+        const usedUp = limited.some(r => r.fraction >= 1);
+        setText(this._summary, usedUp ? 'limit' : top ? `${Math.round(top.fraction * 100)}%` : 'ok');
         this._summary[crit ? 'add_style_class_name' : 'remove_style_class_name']('glance-crit');
         this.actor.visible = this._rows.length > 0;
     }
@@ -206,8 +208,9 @@ export class AiWidget extends Widget {
 // amber from 70%, red when it's used up or on pace to run out; dimmed when
 // it's a remembered reading.
 function limitBar(row) {
-    const track = new St.Widget({style_class: 'glance-gpu-bar', layout_manager: new Clutter.BinLayout()});
-    const fill = new St.Widget({style_class: 'glance-ai-fill', y_align: Clutter.ActorAlign.END, x_expand: true});
+    // As in lib/bar.js: the fill must expand to sit at the bottom, the track must not.
+    const track = new St.Widget({style_class: 'glance-gpu-bar', layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: false});
+    const fill = new St.Widget({style_class: 'glance-ai-fill', y_align: Clutter.ActorAlign.END, x_expand: true, y_expand: true});
     if (row.level !== 'ok')
         fill.add_style_class_name(`glance-${row.level}`);
     track.add_child(fill);

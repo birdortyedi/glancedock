@@ -163,12 +163,13 @@ function parse(stdout) {
 
 // A thin vertical bar filled to the GPU's load; a dashed stub when offline.
 function gpuBar(g) {
-    const track = new St.Widget({style_class: 'glance-gpu-bar', layout_manager: new Clutter.BinLayout()});
+    // As in lib/bar.js: the fill must expand to sit at the bottom, the track must not.
+    const track = new St.Widget({style_class: 'glance-gpu-bar', layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: false});
     if (!g) {
         track.add_style_class_name('glance-offline');
         return track;
     }
-    const fill = new St.Widget({style_class: 'glance-gpu-fill', y_align: Clutter.ActorAlign.END, x_expand: true});
+    const fill = new St.Widget({style_class: 'glance-gpu-fill', y_align: Clutter.ActorAlign.END, x_expand: true, y_expand: true});
     if (g.temp >= 85)
         fill.add_style_class_name('glance-crit');
     else if (isFree(g))

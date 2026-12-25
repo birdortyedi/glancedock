@@ -30,7 +30,7 @@ The bar runs left to right with its spare room shared evenly between the section
 
 **Right: the system.**
 
-- **AI limits**: drawn like the GPUs, with a thin bar per limit and the highest percentage: Claude (a rate-limit watch for Claude Code), Gemini and AG Claude (Claude and GPT-OSS models in Antigravity), and any you add yourself. Click for each limit's usage, reset time and details.
+- **AI limits**: drawn like the GPUs, with a thin bar per limit and the highest percentage: Claude's session and weekly limits, Gemini and AG Claude (Claude and GPT-OSS models in Antigravity), and any you add yourself. Click for each limit's usage, reset time and details.
 - **Compute**: your GPUs (this computer and remote machines), CPU, memory and battery meters, and the fullest drive. Click the disk meter for every drive (click one to see what fills it in Disk Usage Analyzer) and GNOME's disk tools: Disk Usage Analyzer, Disks for partitions, and System Monitor's file systems.
 - **Connections**:
   - **Network**: download and upload speed.
@@ -111,11 +111,13 @@ This computer is read every 3 seconds. Remote machines are read every 30 seconds
 
 ## AI usage
 
-### Claude Code
+### Claude
 
-The Claude ring is a rate-limit watch. It reads `ok` until Claude Code is refused because a session or weekly limit was reached. Then it turns red, shows the time until the reset (for example `2h`), and the alert pill says when you can continue. Hover over it to see today's Claude Code tokens.
+Two bars: **Claude session** (the 5-hour limit) and **Claude week** (the weekly limit), each filled to how much is used. The numbers come from a file the Claude desktop app keeps on this computer (`~/.config/Claude/plan-usage-history.json`), about every 15 minutes while you use the app, so nothing is requested online. A reading older than an hour is dimmed, with the time it was taken.
 
-It can't show how full your plan is. Claude Code only logs plan details when a request is refused, and claude.ai chats use the same limit without being logged on this computer. Logs are read from `~/.claude/projects` (or `~/.config/claude/projects`, or `$CLAUDE_CONFIG_DIR`).
+The file has no reset times, so the bars don't show any until you reach a limit. Then Claude Code's logs say when it resets: the bar turns red, shows the time left (for example `2h`), and the alert pill says when you can continue. The card also shows today's Claude Code tokens. Logs are read from `~/.claude/projects` (or `~/.config/claude/projects`, or `$CLAUDE_CONFIG_DIR`).
+
+Without the desktop app there is one Claude bar that reads `ok` until a limit is reached. The file isn't a documented format, so an app update could change it; the bar then falls back to the same thing.
 
 ### Gemini CLI
 

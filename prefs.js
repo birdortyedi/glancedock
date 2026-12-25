@@ -119,8 +119,8 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         number(productivity, 'pomodoro-break-minutes', 'Break length', 'Minutes', 1, 60, 1);
 
         const ai = group('AI usage',
-            'Claude shows when Claude Code hits a usage limit and when it resets; Anthropic doesn’t expose how full ' +
-            'your plan is. Antigravity shows its real quota, remembered after you close it. Gemini CLI is read from ' +
+            'Claude shows how full your 5-hour and weekly limits are, as the Claude desktop app last recorded them. ' +
+            'Antigravity shows its real quota, remembered after you close it. Gemini CLI is read from ' +
             'its local logs. Add other services as scripts in ~/.config/glancedock/providers/.');
         number(ai, 'gemini-daily-budget', 'Gemini CLI daily budget',
             'Requests per day, reset at midnight Pacific time.', 0, 1e6, 50);

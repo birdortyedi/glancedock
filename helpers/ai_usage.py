@@ -10,7 +10,8 @@ Prints one JSON object to stdout:
                 "unit": str, "resets_at": ISO-8601 | null,
                 "exhaust_at": ISO-8601 | null}
 
-Built in: Claude Code (rate-limit hits and today's tokens, from its logs),
+Built in: Claude (how full the session and weekly limits are, as the Claude
+desktop app last recorded them, plus limit hits from Claude Code's logs),
 Gemini CLI (requests today, from its logs) and Antigravity (live quota from
 the running app, remembered while it's closed).
 Extra sources: every executable in ~/.config/glancedock/providers/ is run and
@@ -34,6 +35,12 @@ MIN_ELAPSED = timedelta(minutes=10)
 COUNTED = ("input_tokens", "output_tokens", "cache_creation_input_tokens")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 PROVIDER_DIR = CONFIG / "glancedock" / "providers"
+# The Claude desktop app notes how full the plan is here, about every 15 minutes
+# while it's in use. Not a documented format: anything odd in it is ignored.
+CLAUDE_PLAN = CONFIG / "Claude" / "plan-usage-history.json"
+CLAUDE_FRESH = timedelta(hours=1)
+CLAUDE_LIMITS = (("Claude session", "fh", timedelta(hours=5), "5-hour limit"),
+                 ("Claude week", "sd", WEEK, "Weekly limit"))
 GEMINI_CHATS = Path.home() / ".gemini" / "tmp"
 # Last Antigravity quota, shown (marked as old) while Antigravity is closed.
 # What each Antigravity ring covers: models in a group share one quota.
@@ -158,27 +165,49 @@ def short_duration(delta):
     return f"{mins // 60}h" if mins >= 60 else f"{mins}m"
 
 
-def claude_provider(args, now):
-    """A rate-limit watch: quiet until Claude refuses a request, then the reset time.
+def claude_plan(now):
+    """(time read, {"fh": percent, "sd": percent}) from the desktop app, or None."""
+    try:
+        sample = json.loads(CLAUDE_PLAN.read_text())["samples"][-1]
+        read = datetime.fromtimestamp(sample["t"] / 1000, timezone.utc)
+        used = {key: float(sample["u"][key]) for _, key, _, _ in CLAUDE_LIMITS}
+    except (OSError, ValueError, TypeError, KeyError, IndexError, OverflowError):
+        return None
+    # A limit that has run its whole length since the reading has started over.
+    return read, {key: 0 if now - read >= length else used[key] for _, key, length, _ in CLAUDE_LIMITS}
 
-    Token counts can't tell how full the plan is (claude.ai chats share the
-    limit but aren't logged), so they only go in the tooltip.
+
+def claude_provider(args, now):
+    """The session and weekly limits, or only a rate-limit watch without the desktop app.
+
+    The app's record has no reset times. Those are only known once Claude Code
+    is refused, which its logs do note.
     """
     dirs = claude_project_dirs()
-    if not dirs:
+    plan = claude_plan(now)
+    if not dirs and not plan:
         return None
     midnight = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
     today = sum(t for _, t in read_claude_entries(dirs, midnight))
-    tokens = f"{today:,} tokens in Claude Code today (claude.ai chats aren't logged)."
-    window = {"name": "Claude", "used": 0, "limit": None, "unit": "%", "resets_at": None,
-              "exhaust_at": None, "label": "ok", "detail": f"No limit hit. {tokens}"}
+    tokens = f"{today:,} tokens in Claude Code today."
+    provider = {"id": "claude-code", "label": "Claude"}
+    if plan:
+        read, used = plan
+        windows = [{**make_window(name, used[key], 100, unit="%"), "detail": what}
+                   for name, key, _, what in CLAUDE_LIMITS]
+        windows[0]["detail"] += f". {tokens}"
+        if now - read > CLAUDE_FRESH:
+            provider["as_of"] = iso(read)
+    else:
+        windows = [{**make_window("Claude", 0, None, unit="%"), "label": "ok", "detail": f"No limit hit. {tokens}"}]
     limit = claude_limit(dirs, now)
     if limit:
         resets, kind = limit
-        what = {"five_hour": "Session limit", "seven_day": "Weekly limit"}.get(kind, "Usage limit")
-        window.update(used=100, limit=100, resets_at=iso(resets), exhaust_at=iso(now),
-                      label=short_duration(resets - now), detail=f"{what} reached. {tokens}")
-    return {"id": "claude-code", "label": "Claude", "windows": [window]}
+        what = {"five_hour": "5-hour limit", "seven_day": "Weekly limit"}.get(kind, "Usage limit")
+        windows[0 if kind == "five_hour" else -1].update(
+            used=100, limit=100, resets_at=iso(resets), exhaust_at=iso(now),
+            label=short_duration(resets - now), detail=f"{what} reached. {tokens}")
+    return {**provider, "windows": windows}
 
 
 def pacific_day(now):
