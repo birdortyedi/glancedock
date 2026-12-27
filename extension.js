@@ -9,7 +9,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {AlertHub} from './lib/alerts.js';
 import {AiWidget} from './widgets/ai.js';
 import {AppsWidget} from './widgets/apps.js';
-import {AudioWidget} from './widgets/audio.js';
+import {AudioWidget, MicWidget} from './widgets/audio.js';
 import {BluetoothWidget} from './widgets/bluetooth.js';
 import {ClockWidget} from './widgets/clock.js';
 import {DriveWidget} from './widgets/drive.js';
@@ -39,6 +39,7 @@ import {WeatherWidget} from './widgets/weather.js';
 const WIDGETS = [
     // Left: your session, to read at a glance
     ['media', 'media', MediaWidget],
+    ['audio', 'media', AudioWidget],
     ['pomodoro', 'focus', PomodoroWidget],
     ['ai', 'ai', AiWidget],
     // Centre: what you click most, with your apps in the middle of the screen
@@ -57,7 +58,7 @@ const WIDGETS = [
     ['network', 'connections', NetworkWidget],
     ['tailscale', 'connections', TailscaleWidget],
     ['bluetooth', 'connections', BluetoothWidget],
-    ['audio', 'controls', AudioWidget],
+    ['audio', 'controls', MicWidget],
     ['toggles', 'controls', TogglesWidget],
     ['todos', 'controls', TodosWidget],
     ['notifications', 'controls', NotificationsWidget],
@@ -189,8 +190,9 @@ class Dock {
         const bar = this.actor.width - (this._floating ? 2 * FLOAT_GAP * this._theme.scale_factor : 0);
         const width = bar - node.get_horizontal_padding() - 2 * gap;
         const natural = actor => actor.get_preferred_width(-1)[1];
-        const others = [...this._tiles.values()].reduce((sum, t) => sum + natural(t), 0) - natural(apps);
-        const spacers = (this._tiles.size - 1) * SPACER * this._theme.scale_factor;
+        const shown = [...this._tiles.values()].filter(t => t.visible);
+        const others = shown.reduce((sum, t) => sum + natural(t), 0) - natural(apps);
+        const spacers = (shown.length - 1) * SPACER * this._theme.scale_factor;
         const room = width - others - spacers;
         this._apps.fit(Math.max(0, room));
     }
@@ -334,6 +336,7 @@ class Dock {
         this._island.x_align = this._floating ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL;
         this._island[this._floating ? 'add_style_class_name' : 'remove_style_class_name']('glance-floating');
         this._tiles = new Map(); // section name -> box
+        this._spacers = new Map(); // section name -> the spacer before it
         const ctx = {
             extension: this._extension,
             settings: this._settings,
@@ -349,11 +352,14 @@ class Dock {
         for (const [key, section, WidgetClass] of WIDGETS) {
             if (!this._settings.get_boolean(`show-${key}`))
                 continue;
+            if (key === 'todos' && this._settings.get_boolean('show-clock'))
+                continue; // the clock's button and panel have them
             try {
                 const widget = new WidgetClass(ctx);
                 if (!this._tiles.has(section)) {
-                    if (this._tiles.size)
-                        this._island.add_child(spacer(!this._floating));
+                    const gap = spacer(!this._floating);
+                    this._island.add_child(gap);
+                    this._spacers.set(section, gap);
                     const box = new St.BoxLayout({style_class: 'glance-tile', y_align: Clutter.ActorAlign.CENTER});
                     box.connect('notify::width', () => this._queueFit());
                     this._tiles.set(section, box);
@@ -363,6 +369,7 @@ class Dock {
                 const actor = section === 'compute' ? ctx.machine.actor : widget.actor;
                 if (!actor.get_parent())
                     this._tiles.get(section).add_child(actor);
+                actor.connect('notify::visible', () => this._syncSections());
                 this._widgets.push(widget);
             } catch (e) {
                 console.error(`[Glance Dock] could not start the ${key} widget:`, e);
@@ -370,8 +377,21 @@ class Dock {
         }
         this._apps = this._widgets.find(w => w instanceof AppsWidget) ?? null;
         this._apps?.actor.connect('notify::width', () => this._queueFit());
+        this._syncSections();
         this._geometry = '';
         this._reposition();
+        this._queueFit();
+    }
+
+    // A section with nothing to show goes, and the spacer before it; the first
+    // one showing has no spacer.
+    _syncSections() {
+        let first = true;
+        for (const [section, box] of this._tiles) {
+            box.visible = box.get_children().some(actor => actor.visible);
+            this._spacers.get(section).visible = box.visible && !first;
+            first &&= !box.visible;
+        }
         this._queueFit();
     }
 

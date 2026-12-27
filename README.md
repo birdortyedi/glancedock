@@ -7,15 +7,15 @@
 A GNOME Shell extension that replaces the Ubuntu Dock with one bar along the bottom of the screen: your apps and tools in the middle, your music, focus and AI limits to the left, and your machine and your day to the right. It hides when you're not using it and comes back when you touch the bottom edge. Everything is in IBM Plex, with every number in Plex Mono.
 
 <p align="center">
-  <img src="docs/bar-left.png" alt="The left half of the bar: now playing, the focus timer, the AI limits, tools (notes, terminal, screenshot, clipboard, Files, Google Drive), Outlook, Teams and Gmail, and the main apps." width="900">
-  <img src="docs/bar-right.png" alt="The right half of the bar: GPUs, CPU, memory and disk meters; network, VPN and Bluetooth; sound, show desktop, todos and notifications; weather and the clock; and power." width="900">
+  <img src="docs/bar-left.png" alt="The left half of the bar: now playing and the volume, the focus timer, the AI limits, tools (notes, terminal, screenshot, clipboard, Files, Google Drive), Outlook, Teams and Gmail, and the main apps." width="900">
+  <img src="docs/bar-right.png" alt="The right half of the bar: GPUs, CPU, memory and disk meters; network, VPN and Bluetooth; show desktop and notifications; weather, the clock and open todos; and power." width="900">
 </p>
 
 The bar runs left to right with its spare room shared evenly between the sections. Click any section for more: a card with the details, a list, or a menu.
 
 **Left: your session, to read at a glance.**
 
-- **Now playing**: any MPRIS player (Spotify, Firefox, Chrome, mpv). It keeps a fixed width and says "Nothing playing" when idle; click the track to bring its player forward, or to open Spotify when idle.
+- **Now playing**: any MPRIS player (Spotify, Firefox, Chrome, mpv). It keeps a fixed width and says "Nothing playing" when idle; click the track to bring its player forward, or to open Spotify when idle. The speaker beside it is the volume: click for output and microphone sliders, or scroll on it.
 - **Pomodoro**: click to start or pause, right-click to reset. While a focus block runs, notifications are silenced (Do Not Disturb) and come back for the break; your own Do Not Disturb setting is left alone. Turn this off in Preferences → Silence notifications while focusing.
 - **AI limits**: drawn like the GPUs, with a thin bar per limit and the highest percentage: Claude's session and weekly limits, Gemini and AG Claude (Claude and GPT-OSS models in Antigravity), and any you add yourself. Click for each limit's usage, reset time and details.
 
@@ -37,10 +37,9 @@ The bar runs left to right with its spare room shared evenly between the section
   - **Network**: download and upload speed.
   - **Tailscale**: whether you're connected, plus your devices; click one to copy its IP.
   - **Bluetooth**: on or off, plus your paired devices; click a device to connect it.
-- **Controls**: volume (click for output and microphone sliders, scroll to change), microphone mute and show desktop.
-- **Todos**: a tick box with how many tasks are open. Click it to see, tick and add tasks.
+- **Controls**: microphone mute (when there is a microphone) and show desktop.
 - **Notifications**: a bell with how many are waiting (crossed out during Do Not Disturb); click it for the list, the Do Not Disturb switch and **Clear all**.
-- **Your day**: the weather, then the time with the date under it. Click it for a panel with your next event, the sun's path from sunrise to sunset, the month, the chosen day's events, the forecast for the next five days, and your todos.
+- **Your day**: the weather, then the time with the date and how many todos are open under it. Click it for a panel with your next event, the sun's path from sunrise to sunset, the month, the chosen day's events, the forecast for the next five days, and your todos.
 - **Power**: lock, suspend, log out, restart or power off. The last three ask for confirmation, as GNOME's own menu does.
 
 <p align="center">
@@ -49,6 +48,10 @@ The bar runs left to right with its spare room shared evenly between the section
 
 <p align="center">
   <img src="docs/apps.png" alt="The apps panel: a search field, the apps used often, and all apps by name in three columns." width="580">
+</p>
+
+<p align="center">
+  <img src="docs/menus.png" alt="Five menus: clipboard history with a pinned text and a picture, quick notes, notifications with Do Not Disturb, AI limits with their reset times, and the volume sliders." width="760">
 </p>
 
 **Alert pill.** A pill appears when something needs your attention, such as an AI limit on pace to run out before it resets, or Claude being rate-limited. Click the pill to hide that alert.
@@ -96,11 +99,15 @@ The clock's panel shows events from the calendars in Settings → Online Account
 
 ## Todos
 
-Click the tick box beside the bell to open your list, or the clock to see it next to your calendar. Click a task to tick or untick it, type in **Add a task…** and press Enter to add one, and use **Clear completed** to remove ticked tasks.
+The number beside the date is how many tasks are open. Click the clock for the list, next to your calendar: type and press Enter to add a task, click one to tick or untick it (or press the down arrow, then Enter), and use **Clear completed** to remove ticked tasks. With the clock turned off in Preferences, the list has its own button beside the bell.
 
 Tasks are kept in `~/.config/glancedock/todos.md`, one Markdown checkbox per line (`- [ ] task`, or `- [x] task` once done). Edit the file elsewhere and the bar updates straight away.
 
 ## Terminal
+
+<p align="center">
+  <img src="docs/terminal.png" alt="The terminal above the bar, with two tabs and a training run." width="760">
+</p>
 
 The terminal button opens a drop-up terminal centred just above the bar, 900 × 450 px. It has tabs, IBM Plex Mono, and the bar's colours.
 

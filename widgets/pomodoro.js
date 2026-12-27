@@ -1,10 +1,11 @@
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {BarStat} from '../lib/bar.js';
 import {addTooltip} from '../lib/tooltip.js';
-import {setText} from '../lib/utils.js';
+import {readText, setText} from '../lib/utils.js';
 import {Widget} from '../lib/widget.js';
 
 // The timer's state, at module level so a running block survives a screen
@@ -12,6 +13,35 @@ import {Widget} from '../lib/widget.js';
 // `silenced`: whether the timer turned notifications off (so it only turns
 // back on what it turned off).
 const state = {phase: 'focus', running: false, remaining: null, endAt: 0, full: null, silenced: false};
+
+// Also kept on disk: reloading GNOME Shell or logging out ends everything at
+// once, and notifications would stay off with nothing left to turn them on.
+const PATH = GLib.build_filenamev([GLib.get_user_cache_dir(), 'glancedock', 'pomodoro.json']);
+let saved = readText(PATH);
+
+function restore() {
+    try {
+        Object.assign(state, JSON.parse(saved));
+    } catch {
+        return; // nothing saved yet
+    }
+    if (state.running && state.endAt <= Date.now()) // it ended meanwhile
+        Object.assign(state, {phase: 'focus', running: false, remaining: null});
+}
+restore();
+
+function save() {
+    const now = JSON.stringify(state);
+    if (now === saved)
+        return;
+    saved = now;
+    try {
+        GLib.mkdir_with_parents(GLib.path_get_dirname(PATH), 0o700);
+        GLib.file_set_contents(PATH, now);
+    } catch (e) {
+        console.warn(`[Glance Dock] pomodoro: ${e.message}`);
+    }
+}
 
 // Click to start or pause, right-click to reset. A finished focus block
 // starts the break; a finished break waits for you. While a focus block
@@ -56,6 +86,7 @@ export class PomodoroWidget extends Widget {
             this._notifications.set_boolean('show-banners', true);
             state.silenced = false;
         }
+        save();
     }
 
     _length(phase = state.phase) {

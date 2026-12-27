@@ -18,8 +18,7 @@ const SHOWN_DONE = 5;
 const fresh = () => (readText(PATH) ?? '').split('\n');
 
 // The tasks in ~/.config/glancedock/todos.md (Markdown checkboxes), with a box
-// to add more. `section` goes in a menu; the todo menu and the clock's panel
-// each have one, and both follow the file. onCount(done, all) runs on every change.
+// to add more. `section` goes in a menu: the clock's panel, or the todo button's. onCount(done, all) runs on every change.
 export class TaskList {
     constructor(onCount = null) {
         this._onCount = onCount;
@@ -123,11 +122,12 @@ export class TaskList {
 
     destroy() {
         this._monitor.cancel();
+        this.section.destroy();
     }
 }
 
-// Beside the bell and like it: a tick box with how many tasks are open. The
-// tasks themselves show when you click, or in the clock's panel.
+// Only without the clock, whose button and panel have the tasks otherwise: a
+// tick box like the bell, with how many tasks are open. Click to see them.
 export class TodosWidget extends Widget {
     constructor(ctx) {
         super(ctx);

@@ -60,7 +60,7 @@
 .glance-icon-button.glance-on { background-color: rgba(245, 195, 122, 0.16); color: #f5c37a; }
 
 .glance-item { spacing: 8px; }
-.glance-controls { spacing: 0; }
+.glance-controls { spacing: 4px; }
 .glance-iconic { spacing: 4px; } /* an icon with a number beside it */
 .glance-badge { font-size: 8.25pt; color: #b9a7ff; }
 
@@ -112,6 +112,9 @@
 /* The day button: the weather, then the time over the date */
 .glance-clock-box { spacing: 12px; }
 .glance-clock-box .glance-item { spacing: 6px; }
+.glance-date-row { spacing: 6px; }
+.glance-date-todos { spacing: 3px; color: #b9a7ff; }
+.glance-date-todos StIcon { icon-size: 11px; }
 .glance-weather-icon { icon-size: 20px; color: rgba(232, 230, 240, 0.8); }
 
 /* The floating style: a rounded, see-through bar with tighter contents */

@@ -6,7 +6,6 @@ import * as Calendar from 'resource:///org/gnome/shell/ui/calendar.js';
 import {CENTER, card, label, line} from '../lib/panel.js';
 import {addPopup} from '../lib/popup.js';
 import {formatClock, formatDuration, vbox} from '../lib/utils.js';
-import {TaskList} from './todos.js';
 
 const SHOWN_EVENTS = 4; // rows; with more events, the last row says how many
 
@@ -86,10 +85,13 @@ class SunArc {
 // under them the month, the chosen day's events with the forecast, and the todos. The month and the events are GNOME's own, from the calendars
 // in Settings → Online Accounts. Built on first use, so it costs nothing before.
 export class TodayPanel {
-    constructor(button, ctx) {
+    // `tasks` is the clock's TaskList, if todos are on.
+    constructor(button, ctx, tasks) {
         this._ctx = ctx;
+        this._tasks = tasks;
         this._menu = addPopup(button, () => this._refresh());
         // GNOME loads one range of events for everyone: go back to this month.
+        this._menu.connect('open-state-changed', (_m, open) => open && this._tasks?.focusEntry());
         this._menu.connect('menu-closed', () => this._calendar?.setDate(new Date()));
     }
 
@@ -144,9 +146,8 @@ export class TodayPanel {
         this._source.connect('changed', () => this._showEvents());
         this._source.connect('notify::has-calendars', () => this._showEvents());
 
-        if (this._ctx.settings.get_boolean('show-todos')) {
+        if (this._tasks) {
             const todos = card('glance-today-todos');
-            this._tasks = new TaskList();
             todos.add_child(label('Todos', 'glance-panel-title'));
             todos.add_child(this._tasks.section.actor);
             row.add_child(todos);
@@ -242,7 +243,6 @@ export class TodayPanel {
     // The menu itself goes with its button.
     destroy() {
         this._calendar = null;
-        this._tasks?.destroy();
         this._source?.destroy();
     }
 }

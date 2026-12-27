@@ -34,7 +34,7 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         toggle(widgets, 'show-apps', 'Apps', 'Your main apps, a +N button for other open ones, and a searchable list of every app');
         toggle(widgets, 'show-clock', 'Clock', 'Click it for a panel with your calendar, the forecast and your todos');
         toggle(widgets, 'show-weather', 'Weather', 'Beside the clock, and the forecast in its panel');
-        toggle(widgets, 'show-todos', 'Todos', 'How many are open; click to see, tick and add tasks');
+        toggle(widgets, 'show-todos', 'Todos', 'How many are open, beside the date; the list is in the clock’s panel');
         toggle(widgets, 'show-notes', 'Notes', 'Quick notes in Inbox.md, opened in Obsidian');
         toggle(widgets, 'show-terminal', 'Terminal', 'A drop-up terminal with tabs; right-click for ssh to your machines');
         toggle(widgets, 'show-folders', 'Files', 'Click to open Files; right-click for Home and your Files bookmarks');
@@ -45,7 +45,7 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         toggle(widgets, 'show-system', 'CPU, memory and battery', 'Click for the busiest apps and the power mode');
         toggle(widgets, 'show-network', 'Network speed');
         toggle(widgets, 'show-storage', 'Disk space', 'The fullest drive; click for your largest folders and the trash');
-        toggle(widgets, 'show-audio', 'Volume and microphone', 'Click the speaker for sliders or scroll on it; click the microphone to mute');
+        toggle(widgets, 'show-audio', 'Volume and microphone', 'Click the speaker beside now playing for sliders, or scroll on it; the microphone has its own mute button');
         toggle(widgets, 'show-tailscale', 'Tailscale', 'Connection and online devices; click a device to copy its IP');
         toggle(widgets, 'show-drive', 'Google Drive', 'From Settings → Online Accounts; click to open it in Files');
         toggle(widgets, 'show-mail', 'Outlook, Teams and Gmail', 'Notifications waiting in Outlook and Teams; unread Gmail through Online Accounts');

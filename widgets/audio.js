@@ -4,43 +4,27 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 import {getMixerControl} from 'resource:///org/gnome/shell/ui/status/volume.js';
 
-import {addPopup} from '../lib/popup.js';
+import {addPopup, iconButton} from '../lib/popup.js';
 import {addTooltip} from '../lib/tooltip.js';
 import {setText} from '../lib/utils.js';
 import {Widget} from '../lib/widget.js';
 
 const STEP = 0.05;
 
-// Speaker volume (click for sliders, scroll to change) and a one-click mic
-// mute, using GNOME's own mixer.
+// Speaker volume beside now playing: click for the sliders, scroll to change.
+// Uses GNOME's own mixer.
 export class AudioWidget extends Widget {
     constructor(ctx) {
         super(ctx);
         this._control = getMixerControl();
-        this.actor = new St.BoxLayout({style_class: 'glance-item glance-controls'});
-
-        this._speakerIcon = new St.Icon();
-        this._percent = new St.Label({style_class: 'glance-value glance-num', y_align: Clutter.ActorAlign.CENTER});
-        const speaker = new St.BoxLayout({style_class: 'glance-iconic'});
-        speaker.add_child(this._speakerIcon);
-        speaker.add_child(this._percent);
-        this._speaker = new St.Button({style_class: 'glance-icon-button', child: speaker, can_focus: true});
-        this._speaker.connect('scroll-event', (_a, event) => this._scroll(event));
-        this._menu = addPopup(this._speaker);
-        addTooltip(this._speaker, () => (this._menu.isOpen ? null : this._sink
+        this.actor = iconButton('audio-volume-muted-symbolic');
+        this.actor.connect('scroll-event', (_a, event) => this._scroll(event));
+        this._menu = addPopup(this.actor);
+        addTooltip(this.actor, () => (this._menu.isOpen ? null : this._sink
             ? `${this._sink.description || 'Speaker'}: ${this._sink.is_muted ? 'muted' : `${this._percentOf(this._sink)}%`}\nClick for volume, scroll to change`
             : 'No speaker'));
         this._out = this._sliderRow('Output', () => this._sink);
         this._in = this._sliderRow('Microphone', () => this._source);
-
-        this._mic = new St.Button({style_class: 'glance-icon-button', child: new St.Icon(), can_focus: true});
-        this._mic.connect('clicked', () => this._source?.change_is_muted(!this._source.is_muted));
-        addTooltip(this._mic, () => (this._source
-            ? `${this._source.description || 'Microphone'} is ${this._source.is_muted ? 'muted' : 'on'}\nClick to ${this._source.is_muted ? 'unmute' : 'mute'}`
-            : 'No microphone'));
-
-        this.actor.add_child(this._speaker);
-        this.actor.add_child(this._mic);
 
         this._streamIds = [];
         this._controlIds = [
@@ -112,19 +96,10 @@ export class AudioWidget extends Widget {
 
     _sync() {
         const sink = this._sink;
-        this._speaker.visible = Boolean(sink);
-        if (sink) {
-            const v = this._percentOf(sink);
-            this._speakerIcon.icon_name = speakerIcon(sink.is_muted ? 0 : v);
-            setText(this._percent, `${v}%`);
-            this._percent.visible = !sink.is_muted;
-        }
         const source = this._source;
-        this._mic.visible = Boolean(source);
-        if (source) {
-            this._mic.child.icon_name = micIcon(source.is_muted);
-            this._mic[source.is_muted ? 'add_style_class_name' : 'remove_style_class_name']('glance-on');
-        }
+        this.actor.visible = Boolean(sink);
+        if (sink)
+            this.actor.child.icon_name = speakerIcon(sink.is_muted ? 0 : this._percentOf(sink));
 
         this._syncing = true;
         for (const [row, stream, icon] of [[this._out, sink, speakerIcon], [this._in, source, micIcon]]) {
@@ -142,6 +117,50 @@ export class AudioWidget extends Widget {
 
     destroy() {
         this._streamIds.forEach(([s, id]) => s.disconnect(id));
+        this._controlIds.forEach(id => this._control.disconnect(id));
+        super.destroy();
+    }
+}
+
+// One-click microphone mute, among the controls. Hidden without a microphone.
+export class MicWidget extends Widget {
+    constructor(ctx) {
+        super(ctx);
+        this._control = getMixerControl();
+        this.actor = iconButton('audio-input-microphone-symbolic');
+        this.actor.connect('clicked', () => this._source?.change_is_muted(!this._source.is_muted));
+        addTooltip(this.actor, () => (this._source
+            ? `${this._source.description || 'Microphone'} is ${this._source.is_muted ? 'muted' : 'on'}\nClick to ${this._source.is_muted ? 'unmute' : 'mute'}`
+            : null));
+        this._controlIds = ['default-source-changed', 'state-changed']
+            .map(signal => this._control.connect(signal, () => this._watch()));
+        this._watch();
+    }
+
+    _watch() {
+        this._unwatch();
+        this._source = this._control.get_default_source();
+        this._mutedId = this._source?.connect('notify::is-muted', () => this._sync());
+        this._sync();
+    }
+
+    _unwatch() {
+        if (this._mutedId)
+            this._source.disconnect(this._mutedId);
+        this._mutedId = 0;
+    }
+
+    _sync() {
+        this.actor.visible = Boolean(this._source);
+        if (!this._source)
+            return;
+        const muted = this._source.is_muted;
+        this.actor.child.icon_name = micIcon(muted);
+        this.actor[muted ? 'add_style_class_name' : 'remove_style_class_name']('glance-on');
+    }
+
+    destroy() {
+        this._unwatch();
         this._controlIds.forEach(id => this._control.disconnect(id));
         super.destroy();
     }
