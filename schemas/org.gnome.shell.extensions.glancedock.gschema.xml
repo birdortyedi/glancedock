@@ -12,6 +12,10 @@
       <summary>Space below the bar in pixels (-1 = automatic: above the Ubuntu Dock if it is on)</summary>
     </key>
     <key name="show-clock" type="b"><default>true</default><summary>Show the clock</summary></key>
+    <key name="floating" type="b">
+      <default>false</default>
+      <summary>A rounded bar as wide as its contents, off the screen edge</summary>
+    </key>
     <key name="auto-hide" type="b"><default>true</default><summary>Hide the bar until the pointer touches the bottom edge</summary></key>
     <key name="hide-top-bar" type="b"><default>true</default><summary>Hide GNOME's top bar except in Activities</summary></key>
     <key name="show-tailscale" type="b"><default>true</default><summary>Show Tailscale status</summary></key>
@@ -21,6 +25,10 @@
     <key name="gpu-hosts" type="as">
       <default>['aleximu']</default>
       <summary>Remote machines (SSH host names) whose GPUs the GPU widget shows, besides this computer</summary>
+    </key>
+    <key name="clipboard-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;v']</default>
+      <summary>Keyboard shortcut that opens the clipboard history</summary>
     </key>
     <key name="main-apps" type="as">
       <default>['com.anthropic.Claude.desktop', 'antigravity-ide.desktop', 'antigravity.desktop', 'brave-origin.desktop', 'spotify_spotify.desktop']</default>

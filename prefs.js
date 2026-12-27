@@ -1,4 +1,5 @@
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -53,12 +54,14 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         toggle(widgets, 'show-power', 'Power menu', 'Lock, suspend, log out, restart and power off');
         toggle(widgets, 'show-notifications', 'Notifications', 'How many are waiting; click for the list and Do Not Disturb');
         toggle(widgets, 'show-screenshot', 'Screenshot', 'Opens GNOME’s screenshot and recording tool');
-        toggle(widgets, 'show-clipboard', 'Clipboard history', 'The last 10 texts you copied, in memory only');
+        toggle(widgets, 'show-clipboard', 'Clipboard history', 'The last 10 texts and pictures you copied, with search and pinned texts');
         toggle(widgets, 'show-toggles', 'Show desktop', 'Minimizes every window; click again to bring them back');
 
         const layout = group('Placement');
         toggle(layout, 'hide-top-bar', 'Hide the top bar',
             'GNOME’s top bar only appears in Activities (press Super), where the calendar, Wi-Fi menu and tray icons are');
+        toggle(layout, 'floating', 'Floating bar',
+            'Rounded and see-through, only as wide as what’s on it, with a gap below. Off: a full-width bar along the edge');
         toggle(layout, 'auto-hide', 'Hide automatically',
             'Slides away when you’re not using it; touch the bottom edge of the screen to bring it back');
         number(layout, 'dock-height', 'Bar height', 'In pixels', 40, 100, 2);
@@ -112,6 +115,24 @@ export default class GlanceDockPreferences extends ExtensionPreferences {
         city.connect('apply', () => settings.set_string('weather-city', city.text.trim()));
         weather.add(city);
         toggle(weather, 'weather-fahrenheit', 'Fahrenheit');
+
+        const clipboard = group('Clipboard history', 'Kept in memory only, except the texts you pin.');
+        const shortcut = new Adw.EntryRow({
+            title: 'Shortcut, like <Super><Shift>v (leave empty for none)',
+            use_markup: false,
+            text: settings.get_strv('clipboard-shortcut')[0] ?? '',
+            show_apply_button: true,
+        });
+        shortcut.connect('apply', () => {
+            const keys = shortcut.text.trim();
+            // Ctrl, Alt or Super is a must: a bare letter would stop working everywhere.
+            const [ok, , mods] = Gtk.accelerator_parse(keys);
+            const valid = !keys || (ok && (mods & ~Gdk.ModifierType.SHIFT_MASK) !== 0);
+            shortcut[valid ? 'remove_css_class' : 'add_css_class']('error');
+            if (valid)
+                settings.set_strv('clipboard-shortcut', keys ? [keys] : []);
+        });
+        clipboard.add(shortcut);
 
         const productivity = group('Pomodoro');
         toggle(productivity, 'pomodoro-silence', 'Silence notifications while focusing', 'Do Not Disturb during each focus block, back on for the break');

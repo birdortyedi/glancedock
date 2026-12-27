@@ -21,7 +21,7 @@ The bar runs left to right with its spare room shared evenly between the section
 - **Notes**: click the note icon to jot something down. Notes go to `~/Notes/Inbox.md`, and **Open in Obsidian** opens them there.
 - **Terminal**: click to slide a terminal up from the bar, and click again to hide it. Right-click for your open terminals, a new one, or ssh to your machines.
 - **Screenshot**: opens GNOME's screenshot tool for an area, a window or the screen, as a picture or a recording.
-- **Clipboard history**: click for the last 10 texts you copied; click one to copy it again. Kept in memory only (never saved to disk, gone when you log out), and copies a password manager marks as secret are never kept.
+- **Clipboard history**: click it, or press Super+Shift+V, for the last 10 texts and pictures you copied. Type to search; Enter or a click copies one again. The pin keeps a text on top for good (Ctrl+P on a selected row), and the bin removes an entry (Delete). The history is kept in memory only and is gone when you log out; pinned texts are saved unencrypted in `~/.local/share/glancedock/pins.json`, readable only by your account, so don't pin passwords. Copies a password manager marks as secret are never kept. Change the shortcut in Preferences.
 - **Files**: click to open or focus Files (lit while it's open); right-click for Home and your Files bookmarks (including Google Drive), each opening in Files.
 - **Google Drive**: from Settings → Online Accounts; click to open it in Files.
 - **Mail & chat**: Outlook, Teams and Gmail. Outlook and Teams show how many of their notifications are waiting (their web apps can't report unread counts on Linux); Gmail shows unread mail in your Primary inbox, read with your Google account from Settings → Online Accounts (Mail on). Click to open or focus each one; Gmail opens in your default browser. Files, Outlook and Teams have their own buttons, so they stay out of the main apps' "+N".
@@ -68,6 +68,8 @@ gnome-extensions uninstall glancedock@local
 ## Placement
 
 The bar runs along the bottom edge of your main screen and hides itself when you're not using it. Touch the bottom edge with the pointer to bring it back. It stays up while you hover over it or have one of its menus open. To keep it visible all the time, turn off **Hide automatically** in Preferences. Maximized windows then stop above it.
+
+**Floating bar** in Preferences swaps the full-width bar for a rounded, see-through one that is only as wide as what's on it, with a small gap around it. Switch off widgets you don't need to make it smaller.
 
 If you keep the Ubuntu Dock (or Dash to Dock) on at the bottom, the bar sits just above it instead. If it ends up in the wrong place, set **Space below the bar** to a fixed number of pixels. Set it back to −1 for automatic placement.
 

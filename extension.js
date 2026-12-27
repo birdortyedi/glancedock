@@ -67,14 +67,14 @@ const WIDGETS = [
     ['power', 'power', PowerWidget],
 ];
 
-const GAP = 0; // space between the bar and whatever is below it
+const FLOAT_GAP = 8; // px around the floating bar
 const HIDE_DELAY = 700; // ms after the pointer leaves before the bar slides away
 const SPACER = 14; // px, the narrowest gap between sections
 
-// The gap between two sections: it takes an equal share of the spare room and
-// draws a hairline down its middle.
-function spacer() {
-    const gap = new St.Widget({style_class: 'glance-spacer', x_expand: true, layout_manager: new Clutter.BinLayout()});
+// The gap between two sections, with a hairline down its middle. On the
+// full-width bar it takes an equal share of the spare room.
+function spacer(grows) {
+    const gap = new St.Widget({style_class: 'glance-spacer', x_expand: grows, layout_manager: new Clutter.BinLayout()});
     gap.add_child(new St.Widget({style_class: 'glance-spacer-line', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER}));
     return gap;
 }
@@ -186,7 +186,9 @@ class Dock {
             return;
         const node = this._island.get_theme_node();
         const gap = node.get_length('spacing');
-        const width = this._island.width - node.get_horizontal_padding() - 2 * gap;
+        const bar = this._floating
+            ? this.actor.width - 2 * FLOAT_GAP * this._theme.scale_factor : this._island.width;
+        const width = bar - node.get_horizontal_padding() - 2 * gap;
         const natural = actor => actor.get_preferred_width(-1)[1];
         const others = [...this._tiles.values()].reduce((sum, t) => sum + natural(t), 0) - natural(apps);
         const spacers = (this._tiles.size - 1) * SPACER * this._theme.scale_factor;
@@ -221,6 +223,13 @@ class Dock {
         }
         if (!this._island.hover)
             this._queueHide(); // revealed from the edge but never entered
+    }
+
+    // In place at once, for a menu opened from the keyboard.
+    _showNow() {
+        this._show();
+        this.actor.remove_all_transitions();
+        this.actor.translation_y = 0;
     }
 
     _queueHide(delay = HIDE_DELAY) {
@@ -320,12 +329,17 @@ class Dock {
         this._widgets.forEach(w => w.destroy());
         this._widgets = [];
         this._island.destroy_all_children(); // sections and spacers
+        // Floating: rounded, only as wide as its contents, off the screen edge.
+        this._floating = this._settings.get_boolean('floating');
+        this._island.x_align = this._floating ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL;
+        this._island[this._floating ? 'add_style_class_name' : 'remove_style_class_name']('glance-floating');
         this._tiles = new Map(); // section name -> box
         const ctx = {
             extension: this._extension,
             settings: this._settings,
             alerts: this.alerts,
             fitApps: () => this._queueFit(),
+            showBar: () => this._showNow(),
             ownApps: new Set(), // app ids with their own button, kept out of "+N"
             barTop: () => this._barTop, // where the bar starts (it can sit above a dock)
             use12h: this._iface.get_string('clock-format') === '12h',
@@ -337,7 +351,7 @@ class Dock {
                 const widget = new WidgetClass(ctx);
                 if (!this._tiles.has(section)) {
                     if (this._tiles.size)
-                        this._island.add_child(spacer());
+                        this._island.add_child(spacer(!this._floating));
                     const box = new St.BoxLayout({style_class: 'glance-tile', y_align: Clutter.ActorAlign.CENTER});
                     box.connect('notify::width', () => this._queueFit());
                     this._tiles.set(section, box);
@@ -364,7 +378,7 @@ class Dock {
         const islandHeight = Math.round(this._settings.get_int('dock-height') * scale);
         const offset = this._settings.get_int('bottom-offset');
         const below = offset >= 0 ? Math.round(offset * scale) : bottomDockHeight(monitor);
-        const total = islandHeight + Math.round(GAP * scale) + below;
+        const total = islandHeight + (this._floating ? FLOAT_GAP * scale : 0) + below;
 
         const geometry = `${monitor.x},${monitor.y + monitor.height - total},${monitor.width},${total}`;
         if (geometry === this._geometry)

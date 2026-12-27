@@ -15,6 +15,23 @@
     color: #e8e6f0;
 }
 
+/* The floating style: a rounded, see-through bar with tighter contents */
+.glance-island.glance-floating {
+    background-color: rgba(22, 22, 29, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    padding: 3px 10px;
+}
+.glance-floating .glance-spacer-line { height: 16px; }
+.glance-floating .glance-tile { spacing: 6px; }
+.glance-floating .glance-system { spacing: 8px; }
+.glance-floating .glance-barstat { min-width: 42px; }
+.glance-floating .glance-focus { min-width: 52px; }
+.glance-floating .glance-media { width: 240px; }
+/* Fixed, so the whole bar doesn't shift with every speed reading */
+.glance-floating .glance-net { width: 72px; }
+
 .glance-item { spacing: 8px; }
 
 /* Segments separated by hairlines, not boxes */
@@ -142,7 +159,8 @@
 .glance-drive-meter .glance-bar-track { height: 4px; }
 
 /* Now playing: a fixed width so the bar never shifts; quiet when idle */
-.glance-media { width: 230px; }
+.glance-media { width: 256px; }
+.glance-media .glance-clip { max-width: 156px; }
 .glance-media.glance-idle .glance-value { color: rgba(232, 230, 240, 0.45); }
 .glance-media.glance-idle .glance-art { color: rgba(232, 230, 240, 0.35); }
 
@@ -156,6 +174,18 @@
 
 /* Notifications */
 .glance-notif-count { font-size: 8.5pt; }
+
+/* Clipboard history */
+.glance-clip-list { max-height: 460px; width: 420px; }
+.glance-clip-button { border-radius: 6px; padding: 4px; }
+.glance-clip-button StIcon { icon-size: 14px; }
+.glance-clip-button:hover { background-color: rgba(128, 128, 128, 0.25); }
+.glance-clip-button.glance-active { color: #b9a7ff; }
+
 .glance-mail-count { font-size: 8.5pt; color: #b9a7ff; padding-left: 3px; }
 .glance-notif { spacing: 2px; min-width: 320px; }
 .glance-notif-body { max-width: 320px; }
+
+/* Last, so they win over the plain styles above */
+.glance-floating .glance-icon-button { padding: 5px 3px; }
+.glance-floating .glance-main-app { padding: 5px 3px 3px 3px; }
