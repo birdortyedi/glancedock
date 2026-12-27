@@ -61,8 +61,8 @@ export class MailWidget extends Widget {
         const icon = new St.Icon({gicon, icon_size: ICON_SIZE, opacity: 170});
         const mono = new Clutter.DesaturateEffect({factor: 1.0});
         icon.add_effect(mono);
-        s.badge = new St.Label({style_class: 'glance-num glance-mail-count', y_align: Clutter.ActorAlign.CENTER});
-        const box = new St.BoxLayout();
+        s.badge = new St.Label({style_class: 'glance-num glance-badge', visible: false, y_align: Clutter.ActorAlign.CENTER});
+        const box = new St.BoxLayout({style_class: 'glance-iconic'});
         box.add_child(icon);
         box.add_child(s.badge);
         const button = new St.Button({style_class: 'glance-app', child: box, can_focus: true, track_hover: true});

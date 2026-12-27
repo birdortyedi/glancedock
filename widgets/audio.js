@@ -21,7 +21,7 @@ export class AudioWidget extends Widget {
 
         this._speakerIcon = new St.Icon();
         this._percent = new St.Label({style_class: 'glance-value glance-num', y_align: Clutter.ActorAlign.CENTER});
-        const speaker = new St.BoxLayout({style_class: 'glance-audio'});
+        const speaker = new St.BoxLayout({style_class: 'glance-iconic'});
         speaker.add_child(this._speakerIcon);
         speaker.add_child(this._percent);
         this._speaker = new St.Button({style_class: 'glance-icon-button', child: speaker, can_focus: true});
@@ -68,7 +68,7 @@ export class AudioWidget extends Widget {
             if (s.is_muted && slider.value > 0)
                 s.change_is_muted(false);
         });
-        const label = new St.Label({style_class: 'glance-value glance-slider-value', y_align: Clutter.ActorAlign.CENTER});
+        const label = new St.Label({style_class: 'glance-slider-value', y_align: Clutter.ActorAlign.CENTER});
         item.add_child(mute);
         item.add_child(slider);
         item.add_child(label);
@@ -116,7 +116,8 @@ export class AudioWidget extends Widget {
         if (sink) {
             const v = this._percentOf(sink);
             this._speakerIcon.icon_name = speakerIcon(sink.is_muted ? 0 : v);
-            setText(this._percent, sink.is_muted ? '' : `${v}%`);
+            setText(this._percent, `${v}%`);
+            this._percent.visible = !sink.is_muted;
         }
         const source = this._source;
         this._mic.visible = Boolean(source);
@@ -134,6 +135,7 @@ export class AudioWidget extends Widget {
             row.slider.value = Math.min(1, v / 100);
             row.mute.child.icon_name = icon === speakerIcon ? speakerIcon(stream.is_muted ? 0 : v) : micIcon(stream.is_muted);
             setText(row.label, stream.is_muted ? 'Muted' : `${v}%`);
+            row.slider.opacity = stream.is_muted ? 110 : 255;
         }
         this._syncing = false;
     }

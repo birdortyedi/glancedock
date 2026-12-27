@@ -30,7 +30,7 @@ export class MediaWidget extends Widget {
             icon_name: 'audio-x-generic-symbolic',
             y_align: Clutter.ActorAlign.CENTER,
         });
-        const text = vbox({y_align: Clutter.ActorAlign.CENTER});
+        const text = vbox({x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER});
         this._title = new St.Label({style_class: 'glance-value glance-clip'});
         this._artist = new St.Label({style_class: 'glance-caption glance-clip'});
         text.add_child(this._title);
@@ -42,7 +42,7 @@ export class MediaWidget extends Widget {
         controls.add_child(this._button(this._playIcon, 'PlayPause'));
         controls.add_child(this._button(new St.Icon({icon_name: 'media-skip-forward-symbolic'}), 'Next'));
 
-        const track = new St.Button({style_class: 'glance-button', child: text, can_focus: true, x_expand: true});
+        const track = new St.Button({style_class: 'glance-button glance-tall', child: text, can_focus: true, x_expand: true});
         track.connect('clicked', () => this._raise());
         this.actor.add_child(this._art);
         this.actor.add_child(track);

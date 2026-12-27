@@ -8,8 +8,9 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {addPopup, clearMenu} from '../lib/popup.js';
 import {addTooltip} from '../lib/tooltip.js';
-import {setText, vbox} from '../lib/utils.js';
+import {setText} from '../lib/utils.js';
 import {Widget} from '../lib/widget.js';
+import {LauncherPanel} from './launcher.js';
 
 const ICON_SIZE = 18; // the same visual size as the bar's 16 px symbolic icons
 
@@ -39,6 +40,10 @@ export class AppsWidget extends Widget {
         this._othersMenu = addPopup(this._others, () => this._fillOthers());
         addTooltip(this._others, () => (this._othersMenu.isOpen ? null : 'Other open apps'));
 
+        this._grid = this._gridButton();
+        this.actor.add_child(this._others);
+        this.actor.add_child(this._grid);
+
         this._signals = [
             [this._appSystem, this._appSystem.connect('app-state-changed', () => this._rebuild())],
             [this._tracker, this._tracker.connect('notify::focus-app', () => this._syncFocus())],
@@ -67,18 +72,17 @@ export class AppsWidget extends Widget {
         this._others.visible = n > 0;
     }
 
+    // Main apps, then +N, then the all-apps button. Those two stay in place, as
+    // their menus may be open.
     _rebuild() {
-        if (this._others.get_parent())
-            this.actor.remove_child(this._others); // kept across rebuilds
-        this.actor.destroy_all_children();
+        for (const child of this.actor.get_children()) {
+            if (child !== this._others && child !== this._grid)
+                child.destroy();
+        }
         this._buttons.clear();
-        // main apps, then +N, then the all-apps button last
-        for (const app of this._mainApps())
-            this.actor.add_child(this._appButton(app));
+        this._mainApps().forEach((app, i) => this.actor.insert_child_at_index(this._appButton(app), i));
         this._overflow = [];
         this._syncOthers();
-        this.actor.add_child(this._others);
-        this.actor.add_child(this._gridButton());
         this._syncFocus();
         this.ctx.fitApps?.();
     }
@@ -97,7 +101,7 @@ export class AppsWidget extends Widget {
         const size = c => c.get_preferred_width(-1)[1] + spacing;
         const kids = this.actor.get_children();
         const apps = kids.filter(c => c._app);
-        let used = kids.filter(c => !c._app).reduce((sum, c) => sum + size(c), 0);
+        let used = kids.filter(c => !c._app).reduce((sum, c) => sum + size(c), -spacing);
         const idle = apps.filter(c => c._app.state === Shell.AppState.STOPPED);
         const running = apps.filter(c => c._app.state !== Shell.AppState.STOPPED);
         const shown = new Set();
@@ -126,19 +130,14 @@ export class AppsWidget extends Widget {
     }
 
     _gridButton() {
-        // No keyboard focus: the overview must get Esc and typing, not this button.
         const grid = new St.Button({
             style_class: 'glance-app',
             child: new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: 16}),
-            can_focus: false,
+            can_focus: true,
         });
-        grid.connect('clicked', () => {
-            if (Main.overview.visible)
-                Main.overview.hide(); // a second click closes it
-            else
-                Main.overview.showApps();
-        });
-        addTooltip(grid, () => (Main.overview.visible ? 'Close' : 'All apps'));
+        this._launcher = new LauncherPanel(grid, app =>
+            this.ctx.ownApps.has(app.get_id()) || this._mainApps().includes(app));
+        addTooltip(grid, () => (this._launcher.isOpen ? null : 'All apps'));
         return grid;
     }
 
@@ -147,11 +146,16 @@ export class AppsWidget extends Widget {
         // Monochrome until you hover it or it's the focused app.
         const mono = new Clutter.DesaturateEffect({factor: 1.0});
         icon.add_effect(mono);
-        const content = vbox();
+        // As tall as the button, so the dot sits under the icon, not on it.
+        const content = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: true});
+        icon.set({x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         content.add_child(icon);
-        content.add_child(new St.Widget({style_class: 'glance-dot', x_align: Clutter.ActorAlign.CENTER}));
+        content.add_child(new St.Widget({
+            style_class: 'glance-dot', x_expand: true, y_expand: true,
+            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END,
+        }));
         const button = new St.Button({
-            style_class: 'glance-app glance-main-app',
+            style_class: 'glance-app',
             child: content,
             button_mask: St.ButtonMask.ONE | St.ButtonMask.TWO,
             can_focus: true,
@@ -189,8 +193,9 @@ export class AppsWidget extends Widget {
     _openMenu(button, app) {
         button.fake_release();
         if (!button._menu) {
-            button._menu = new AppMenu(button, St.Side.BOTTOM, {favoritesSection: true, showSingleWindows: true});
+            button._menu = new AppMenu(button, St.Side.BOTTOM, {showSingleWindows: true});
             button._menu.setApp(app);
+            button._menu.actor.add_style_class_name('glance-menu');
             Main.uiGroup.add_child(button._menu.actor);
             this._menuManager.addMenu(button._menu);
         }
@@ -210,6 +215,7 @@ export class AppsWidget extends Widget {
     destroy() {
         this._signals.forEach(([obj, id]) => obj.disconnect(id));
         this._signals = [];
+        this._launcher.destroy();
         super.destroy();
     }
 }

@@ -1,23 +1,26 @@
 <p align="center">
-  <img src="docs/hero.png" alt="Glance Dock: everything at a glance, one bar. The bar along the bottom of the screen, with music, a focus timer, todos and tools, Outlook, Teams and Gmail, the main apps, AI limits, GPUs and system meters, connections, sound and the clock." width="900">
+  <img src="docs/hero.png" alt="Glance Dock: everything at a glance, one bar. The bar along the bottom of the screen, with music, a focus timer, AI limits, tools, Outlook, Teams and Gmail, the main apps, GPUs and system meters, connections, sound, todos and the clock." width="900">
 </p>
 
 # Glance Dock
 
-A GNOME Shell extension that replaces the Ubuntu Dock with one bar along the bottom of the screen: your main apps towards the middle, what you're working on to the left, and your machine to the right. It hides when you're not using it and comes back when you touch the bottom edge. Everything is in IBM Plex, with every number in Plex Mono.
+A GNOME Shell extension that replaces the Ubuntu Dock with one bar along the bottom of the screen: your apps and tools in the middle, your music, focus and AI limits to the left, and your machine and your day to the right. It hides when you're not using it and comes back when you touch the bottom edge. Everything is in IBM Plex, with every number in Plex Mono.
 
 <p align="center">
-  <img src="docs/bar-left.png" alt="The left half of the bar: now playing, the focus timer, todos and tools (notes, terminal, screenshot, clipboard, Files, Google Drive), Outlook, Teams and Gmail, the main apps, and the AI limits." width="900">
-  <img src="docs/bar-right.png" alt="The right half of the bar: GPUs, CPU, memory and disk meters; network, VPN and Bluetooth; sound, show desktop and notifications; weather, day progress and the clock; and power." width="900">
+  <img src="docs/bar-left.png" alt="The left half of the bar: now playing, the focus timer, the AI limits, tools (notes, terminal, screenshot, clipboard, Files, Google Drive), Outlook, Teams and Gmail, and the main apps." width="900">
+  <img src="docs/bar-right.png" alt="The right half of the bar: GPUs, CPU, memory and disk meters; network, VPN and Bluetooth; sound, show desktop, todos and notifications; weather and the clock; and power." width="900">
 </p>
 
 The bar runs left to right with its spare room shared evenly between the sections. Click any section for more: a card with the details, a list, or a menu.
 
-**Left: music, then what you're working on.**
+**Left: your session, to read at a glance.**
 
 - **Now playing**: any MPRIS player (Spotify, Firefox, Chrome, mpv). It keeps a fixed width and says "Nothing playing" when idle; click the track to bring its player forward, or to open Spotify when idle.
 - **Pomodoro**: click to start or pause, right-click to reset. While a focus block runs, notifications are silenced (Do Not Disturb) and come back for the break; your own Do Not Disturb setting is left alone. Turn this off in Preferences → Silence notifications while focusing.
-- **Todos**: how many tasks you've done, with a progress bar. Click it to see, tick and add tasks.
+- **AI limits**: drawn like the GPUs, with a thin bar per limit and the highest percentage: Claude's session and weekly limits, Gemini and AG Claude (Claude and GPT-OSS models in Antigravity), and any you add yourself. Click for each limit's usage, reset time and details.
+
+**Centre: what you click most.**
+
 - **Notes**: click the note icon to jot something down. Notes go to `~/Notes/Inbox.md`, and **Open in Obsidian** opens them there.
 - **Terminal**: click to slide a terminal up from the bar, and click again to hide it. Right-click for your open terminals, a new one, or ssh to your machines.
 - **Screenshot**: opens GNOME's screenshot tool for an area, a window or the screen, as a picture or a recording.
@@ -25,26 +28,34 @@ The bar runs left to right with its spare room shared evenly between the section
 - **Files**: click to open or focus Files (lit while it's open); right-click for Home and your Files bookmarks (including Google Drive), each opening in Files.
 - **Google Drive**: from Settings → Online Accounts; click to open it in Files.
 - **Mail & chat**: Outlook, Teams and Gmail. Outlook and Teams show how many of their notifications are waiting (their web apps can't report unread counts on Linux); Gmail shows unread mail in your Primary inbox, read with your Google account from Settings → Online Accounts (Mail on). Click to open or focus each one; Gmail opens in your default browser. Files, Outlook and Teams have their own buttons, so they stay out of the main apps' "+N".
+- **Your main apps**: Claude, Antigravity IDE, Antigravity, Brave Origin and Spotify as monochrome icons that light up when you hover over them or when the app is focused. A dot marks running apps. Every other open app sits behind a `+N` button; click it to switch to one. Click an app to open or focus it, or to minimize it when it's already focused. Middle-click opens a new window, and right-click opens GNOME's app menu. The grid button opens a small panel with every app: type to search, or pick from the ones you use often and the full list. Arrows and Enter work too, and a middle-click opens a new window. Choose the main apps under **Main apps** in Preferences.
 
-**Towards the centre: your main apps.** Claude, Antigravity IDE, Antigravity, Brave Origin and Spotify as monochrome icons that light up when you hover over them or when the app is focused. A dot marks running apps. Every other open app sits behind a `+N` button; click it to switch to one. Click an app to open or focus it, or to minimize it when it's already focused. Middle-click opens a new window, and right-click opens GNOME's app menu. The grid button shows all apps. Choose the main apps under **Main apps** in Preferences.
+**Right: your machine, then your day.**
 
-**Right: the system.**
-
-- **AI limits**: drawn like the GPUs, with a thin bar per limit and the highest percentage: Claude's session and weekly limits, Gemini and AG Claude (Claude and GPT-OSS models in Antigravity), and any you add yourself. Click for each limit's usage, reset time and details.
-- **Compute**: your GPUs (this computer and remote machines), CPU, memory and battery meters, and the fullest drive. Click the disk meter for every drive (click one to see what fills it in Disk Usage Analyzer) and GNOME's disk tools: Disk Usage Analyzer, Disks for partitions, and System Monitor's file systems.
+- **Compute**: your GPUs (this computer and remote machines), CPU, memory and battery meters, and the fullest drive. They're one button: click it for the [machine panel](#the-machine-panel).
 - **Connections**:
   - **Network**: download and upload speed.
   - **Tailscale**: whether you're connected, plus your devices; click one to copy its IP.
   - **Bluetooth**: on or off, plus your paired devices; click a device to connect it.
-- **Controls**: volume (click for output and microphone sliders, scroll to change), microphone mute, show desktop, and notifications: a bell with how many are waiting (crossed out during Do Not Disturb); click it for the list, the Do Not Disturb switch and **Clear all**.
-- **Time**: the weather, a meter for how much of today has passed, then the time and date.
+- **Controls**: volume (click for output and microphone sliders, scroll to change), microphone mute and show desktop.
+- **Todos**: a tick box with how many tasks are open. Click it to see, tick and add tasks.
+- **Notifications**: a bell with how many are waiting (crossed out during Do Not Disturb); click it for the list, the Do Not Disturb switch and **Clear all**.
+- **Your day**: the weather, then the time with the date under it. Click it for a panel with your next event, the sun's path from sunrise to sunset, the month, the chosen day's events, the forecast for the next five days, and your todos.
 - **Power**: lock, suspend, log out, restart or power off. The last three ask for confirmation, as GNOME's own menu does.
+
+<p align="center">
+  <img src="docs/day.png" alt="The day panel: the date and next event, the weather, the sun’s path, the month, today’s events, the forecast and the todos." width="760">
+</p>
+
+<p align="center">
+  <img src="docs/apps.png" alt="The apps panel: a search field, the apps used often, and all apps by name in three columns." width="580">
+</p>
 
 **Alert pill.** A pill appears when something needs your attention, such as an AI limit on pace to run out before it resets, or Claude being rate-limited. Click the pill to hide that alert.
 
-**Details on hover.** Rings show a number and a short label. Hover over any widget for the full details.
+**Details on hover.** The bar shows short readings. Hover over any of them for the details.
 
-It slides out of the way when you're not using it, and hides in fullscreen apps. It works on GNOME 46 to 50.
+It slides out of the way when you're not using it (turn off **Hide automatically** in Preferences to keep it in place), and hides in fullscreen apps. It works on GNOME 46 to 50.
 
 ## Install
 
@@ -79,9 +90,13 @@ GNOME's top bar is hidden too, and only appears in Activities (press Super). The
 
 The weather widget uses the city from your system time zone; for example, Europe/Istanbul gives Istanbul. To pick a different city, set one in Preferences. Forecasts come from Open-Meteo, which receives only the city's coordinates.
 
+## Calendar
+
+The clock's panel shows events from the calendars in Settings → Online Accounts (Google, Nextcloud and others, with **Calendar** switched on), the same ones GNOME's own calendar shows. Days with events have a dot; click a day to see what's on it.
+
 ## Todos
 
-Click the todo tile to open its list. Click a task to tick or untick it, type in **Add a task…** and press Enter to add one, and use **Clear completed** to remove ticked tasks.
+Click the tick box beside the bell to open your list, or the clock to see it next to your calendar. Click a task to tick or untick it, type in **Add a task…** and press Enter to add one, and use **Clear completed** to remove ticked tasks.
 
 Tasks are kept in `~/.config/glancedock/todos.md`, one Markdown checkbox per line (`- [ ] task`, or `- [x] task` once done). Edit the file elsewhere and the bar updates straight away.
 
@@ -103,11 +118,27 @@ Click the note icon, type, and press Enter. Each note is added to `Inbox.md` in 
 
 Glance Dock uses an installed Obsidian, or an Obsidian AppImage in `~/Applications`, `~/Downloads` or `~/.local/bin`. It never opens notes with your default Markdown app. The first time, Obsidian asks for a vault: choose **Open folder as vault** and pick your notes folder.
 
+## The machine panel
+
+<p align="center">
+  <img src="docs/machine.png" alt="The machine panel: processor and memory over time, the power mode, GPUs with their programs, the heaviest apps, and the disk with its largest folders and the trash." width="760">
+</p>
+
+Click the GPU, CPU, memory and disk meters, which are one button, to open it:
+
+- **Processor and memory**: the last five minutes, and the processor's temperature.
+- **Power mode**: Saver, Balanced or Performance, as in GNOME's settings.
+- **GPUs**: load, memory and temperature of every GPU, here and on your remote machines, and the programs running on it. You can stop your own programs; other people's only show who runs them and for how long. The bell tells you once when a GPU frees up on that machine. For a remote machine there are also buttons to open a terminal on it and to copy `ssh <machine>`.
+- **Apps**: the heaviest ones, each counted with all its processes, so a browser is one line. CPU is the share of the whole computer. The cross asks the app to quit, as closing its windows would.
+- **Disk**: free space here and on the remote machines, your largest folders (click one to open it), and the trash. Finding the largest folders takes up to a minute, so it runs only when you press **Measure** and the result is kept.
+
+Stopping, quitting and emptying the trash ask first: click once, then click the red question within four seconds.
+
 ## GPU
 
 The GPU segment covers this computer and the remote machines listed under **GPUs** in Preferences (by default `aleximu`). Each GPU is a thin bar filled to its load: purple when it's free (under 10% load and under 10% memory), red at 85 °C or hotter. A dashed stub means a machine is offline. The number next to the bars is how many GPUs are free, for example `1/4`.
 
-Click it for a card with every GPU's load, memory and temperature. Click a remote machine's name to copy `ssh <machine>`.
+Click it for the [machine panel](#the-machine-panel).
 
 This computer is read every 3 seconds. Remote machines are read every 30 seconds over SSH, with key login only (`BatchMode`), so a machine that asks for a password shows as offline instead of prompting.
 

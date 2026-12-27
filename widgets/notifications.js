@@ -19,8 +19,8 @@ export class NotificationsWidget extends Widget {
         super(ctx);
         this._settings = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
         this._icon = new St.Icon({icon_name: 'preferences-system-notifications-symbolic'});
-        this._count = new St.Label({style_class: 'glance-num glance-notif-count', y_align: Clutter.ActorAlign.CENTER});
-        const box = new St.BoxLayout({style_class: 'glance-audio'});
+        this._count = new St.Label({style_class: 'glance-num glance-badge', y_align: Clutter.ActorAlign.CENTER});
+        const box = new St.BoxLayout({style_class: 'glance-iconic'});
         box.add_child(this._icon);
         box.add_child(this._count);
         this.actor = new St.Button({style_class: 'glance-icon-button', child: box, can_focus: true});
@@ -50,7 +50,8 @@ export class NotificationsWidget extends Widget {
     _sync() {
         const n = this._notifications().length;
         this._icon.icon_name = this._dnd() ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic';
-        setText(this._count, n ? String(n) : '');
+        setText(this._count, String(n));
+        this._count.visible = n > 0; // hidden, or its gap would push the bell off centre
         this.actor[n ? 'add_style_class_name' : 'remove_style_class_name']('glance-active');
     }
 
@@ -67,7 +68,7 @@ export class NotificationsWidget extends Widget {
         for (const {source, n} of all.slice(0, SHOWN)) {
             const item = new PopupMenu.PopupBaseMenuItem();
             const text = vbox({x_expand: true, style_class: 'glance-notif'});
-            const head = new St.BoxLayout();
+            const head = new St.BoxLayout({style_class: 'glance-notif-head'});
             head.add_child(new St.Label({text: n.title || source.title, style_class: 'glance-card-title', x_expand: true}));
             head.add_child(new St.Label({text: n.datetime.format('%H:%M'), style_class: 'glance-num glance-caption'}));
             text.add_child(head);

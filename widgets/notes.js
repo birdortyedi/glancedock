@@ -33,10 +33,10 @@ export class NotesWidget extends Widget {
             y_align: Clutter.ActorAlign.CENTER,
         });
         addTooltip(this.actor, () => (this._menu.isOpen ? null
-            : `${this._latest ? `Latest: ${this._latest}` : 'No notes yet'}\nClick to write a note (saved in ${this._path})`));
+            : `${this._latest ? `Latest: ${this._latest}` : 'No notes yet'}\nClick to write a note (saved in ${this._path.replace(`${GLib.get_home_dir()}/`, '~/')})`));
 
         this._menu = new PopupMenu.PopupMenu(this.actor, 0.5, St.Side.BOTTOM);
-        this._menu.actor.add_style_class_name('glance-todo-menu');
+        this._menu.actor.add_style_class_name('glance-menu');
         Main.uiGroup.add_child(this._menu.actor);
         this._menu.actor.hide();
         this._menuManager = new PopupMenu.PopupMenuManager(this.actor);
@@ -46,7 +46,7 @@ export class NotesWidget extends Widget {
         this._list = new PopupMenu.PopupMenuSection();
         this._menu.addMenuItem(this._list);
         this._menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this._obsidianItem = this._menu.addAction('Open in Obsidian', () => this._openObsidian());
+        this._obsidianItem = this._menu.addAction('Open in Obsidian', () => this._openObsidian(), 'document-open-symbolic');
         this._menu.connect('open-state-changed', (_m, open) => {
             if (open)
                 this._entry.grab_key_focus();
@@ -61,7 +61,7 @@ export class NotesWidget extends Widget {
 
     _entryItem() {
         const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
-        this._entry = new St.Entry({hint_text: 'Write a note and press Enter…', x_expand: true, can_focus: true});
+        this._entry = new St.Entry({style_class: 'glance-entry', hint_text: 'Write a note and press Enter…', x_expand: true, can_focus: true});
         this._entry.clutter_text.connect('activate', () => {
             const note = this._entry.text.trim();
             if (!note)
@@ -94,7 +94,8 @@ export class NotesWidget extends Widget {
             const item = new PopupMenu.PopupMenuItem(note.text);
             item.label.add_style_class_name('glance-note');
             if (note.when) {
-                const when = new St.Label({text: note.when.slice(5), style_class: 'glance-caption', y_align: Clutter.ActorAlign.CENTER});
+                const when = new St.Label({text: note.when.slice(5), style_class: 'glance-caption glance-num glance-aside',
+                    x_expand: true, x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.CENTER});
                 item.add_child(when);
             }
             item.connect('activate', () => this._openObsidian());

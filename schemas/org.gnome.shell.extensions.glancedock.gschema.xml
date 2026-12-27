@@ -47,12 +47,11 @@
     <key name="show-mail" type="b"><default>true</default><summary>Show Outlook, Teams and Gmail</summary></key>
     <key name="show-notes" type="b"><default>true</default><summary>Show quick notes</summary></key>
     <key name="show-audio" type="b"><default>true</default><summary>Show volume and microphone</summary></key>
-    <key name="show-day" type="b"><default>true</default><summary>Show how much of the day has passed</summary></key>
     <key name="notes-folder" type="s">
       <default>''</default>
       <summary>Folder for quick notes (empty = ~/Notes); the notes go in Inbox.md there</summary>
     </key>
-    <key name="show-todos" type="b"><default>true</default><summary>Show the next todo</summary></key>
+    <key name="show-todos" type="b"><default>true</default><summary>Show how many todos are open</summary></key>
     <key name="show-weather" type="b"><default>true</default><summary>Show the weather</summary></key>
     <key name="show-pomodoro" type="b"><default>true</default><summary>Show the pomodoro timer</summary></key>
     <key name="show-system" type="b"><default>true</default><summary>Show CPU, memory and battery</summary></key>

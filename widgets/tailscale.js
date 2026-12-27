@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -80,9 +81,10 @@ export class TailscaleWidget extends Widget {
         }
         for (const peer of this._peers()) {
             const item = new PopupMenu.PopupMenuItem(peer.name);
-            item.add_child(new St.Label({text: peer.online ? peer.ip ?? '' : 'offline', style_class: 'glance-caption'}));
+            item.add_child(new St.Label({text: peer.online ? peer.ip ?? '' : 'offline', style_class: `glance-caption glance-aside ${peer.online ? 'glance-num' : ''}`,
+                x_expand: true, x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.CENTER}));
             if (!peer.online)
-                item.label.add_style_class_name('glance-todo-done');
+                item.label.add_style_class_name('glance-muted');
             item.connect('activate', () => {
                 if (!peer.ip)
                     return;

@@ -134,7 +134,7 @@ export class ClipboardWidget extends Widget {
 
     _buildMenu() {
         const top = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
-        this._entry = new St.Entry({hint_text: 'Search what you copied…', x_expand: true, can_focus: true});
+        this._entry = new St.Entry({style_class: 'glance-entry', hint_text: 'Search what you copied…', x_expand: true, can_focus: true});
         this._entry.clutter_text.connect('text-changed', () => this._filter());
         this._entry.clutter_text.connect('activate', () => this._firstShown()?.activate(Clutter.get_current_event()));
         this._entry.clutter_text.connect('key-press-event', (_t, event) => {
@@ -203,7 +203,7 @@ export class ClipboardWidget extends Widget {
 
         const button = (icon, name, act) => {
             const b = new St.Button({
-                style_class: 'glance-clip-button',
+                style_class: 'glance-mini',
                 child: new St.Icon({icon_name: icon}),
                 accessible_name: name,
                 y_align: Clutter.ActorAlign.CENTER,

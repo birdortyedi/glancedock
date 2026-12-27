@@ -22,6 +22,7 @@ const HEIGHT = 450; // px
 export class TerminalWidget extends Widget {
     constructor(ctx) {
         super(ctx);
+        ctx.terminal = this;
         this._tabs = [];
         this._active = -1;
         this._shown = false;
@@ -33,7 +34,7 @@ export class TerminalWidget extends Widget {
             : `Terminal${this._tabs.length ? ` (${this._tabs.length} open)` : ''}\nClick to show or hide, right-click for more`));
 
         this._menu = new PopupMenu.PopupMenu(this.actor, 0.5, St.Side.BOTTOM);
-        this._menu.actor.add_style_class_name('glance-todo-menu');
+        this._menu.actor.add_style_class_name('glance-menu');
         Main.uiGroup.add_child(this._menu.actor);
         this._menu.actor.hide();
         new PopupMenu.PopupMenuManager(this.actor).addMenu(this._menu);
@@ -60,6 +61,11 @@ export class TerminalWidget extends Widget {
 
     _sync(shown) {
         this.actor?.[shown ? 'add_style_class_name' : 'remove_style_class_name']('glance-active');
+    }
+
+    // A new tab signed in to `host`, for the machine panel.
+    ssh(host) {
+        this._call('NewTab', [['ssh', host]]);
     }
 
     // Centred just above the bar.
@@ -116,14 +122,15 @@ export class TerminalWidget extends Widget {
             return;
         }
         clearMenu(this._menu);
-        const toggle = this._shown ? 'Hide terminal' : 'Show terminal';
-        this._menu.addAction(toggle, () => this._call(this._shown ? 'Hide' : 'Show'));
+        const shown = this._shown;
+        this._menu.addAction(shown ? 'Hide terminal' : 'Show terminal', () => this._call(shown ? 'Hide' : 'Show'),
+            shown ? 'view-conceal-symbolic' : 'view-reveal-symbolic');
         if (this._tabs.length) {
             this._menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
             this._tabs.forEach((title, i) => {
-                const item = this._menu.addAction(title, () => this._call('Focus', [i]));
+                const item = this._menu.addAction(title, () => this._call('Focus', [i]), 'utilities-terminal-symbolic');
                 if (i === this._active)
-                    item.setOrnament(PopupMenu.Ornament.DOT);
+                    item.add_style_class_name('glance-accent');
             });
         }
         this._menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

@@ -1,10 +1,19 @@
 /* Glance Dock: an instrument panel along the bottom edge.
-   Text in the desktop font (IBM Plex Sans), every number in IBM Plex Mono.
-   Grey for things that are just there, one purple accent for "active",
-   amber for "getting close", red only for trouble.
-     text      #e8e6f0   muted  rgba(232, 230, 240, 0.5)
-     accent    #b9a7ff   warn   #f5c37a   crit #ff8a8a
-     surface   #16161d   hairline rgba(255, 255, 255, 0.08) */
+
+   Type     words in the desktop font (IBM Plex Sans), numbers in IBM Plex Mono.
+            Three sizes on the bar, each a whole number of pixels:
+              13.5pt (18 px)  the time and the temperature
+              10.5pt (14 px)  every reading, and the song title
+              8.25pt (11 px)  captions, second lines, counts
+   Colour   text #e8e6f0, muted rgba(232, 230, 240, 0.6), surface #16161d
+            #b9a7ff  on, running or free to use
+            #f5c37a  getting close, or deliberately switched off
+            #ff8a8a  trouble
+            Anything else is grey.
+   Size     buttons are 32 px tall with one line in them, 40 px with two.
+            Symbolic icons 16 px, app icons 18 px, all on the bar's centre line.
+   Space    4 between buttons, 12 between readings. Icon and app buttons are
+            30 px wide; with everything on, the bar just fits a 1920 px screen. */
 
 .glance-island {
     background-color: rgba(22, 22, 29, 0.96);
@@ -15,6 +24,96 @@
     color: #e8e6f0;
 }
 
+/* Sections, and the spacers between them: each spacer takes an equal share of
+   the spare room, with a hairline down its middle. */
+.glance-tile { spacing: 4px; }
+.glance-spacer { min-width: 14px; }
+.glance-spacer-line { width: 1px; height: 22px; background-color: rgba(255, 255, 255, 0.08); }
+
+/* Type */
+.glance-num { font-family: IBM Plex Mono; font-feature-settings: "tnum"; }
+.glance-big { font-size: 13.5pt; font-weight: 500; }
+.glance-value { font-size: 10.5pt; font-weight: 500; }
+.glance-caption { font-size: 8.25pt; color: rgba(232, 230, 240, 0.6); }
+.glance-beside { padding-top: 2px; } /* onto the baseline of the reading next to it */
+.glance-accent { color: #b9a7ff; }
+.glance-muted { color: rgba(232, 230, 240, 0.6); }
+
+/* Buttons: readouts, icons and apps share one height and one hover */
+.glance-button,
+.glance-icon-button,
+.glance-app { height: 32px; padding: 0 8px; border-radius: 8px; }
+.glance-button.glance-tall { height: 40px; }
+.glance-button:hover, .glance-button:focus,
+.glance-icon-button:hover, .glance-icon-button:focus,
+.glance-app:hover, .glance-app:focus { background-color: rgba(255, 255, 255, 0.08); }
+.glance-button:active,
+.glance-icon-button:active,
+.glance-app:active { background-color: rgba(255, 255, 255, 0.12); }
+
+.glance-icon-button { padding: 0 7px; color: rgba(232, 230, 240, 0.8); }
+.glance-icon-button StIcon { icon-size: 16px; }
+.glance-icon-button:hover { color: #e8e6f0; }
+/* A service that's connected, a window that's open, something waiting */
+.glance-icon-button.glance-active { color: #b9a7ff; }
+/* Something deliberately switched off (mic muted) */
+.glance-icon-button.glance-on { background-color: rgba(245, 195, 122, 0.16); color: #f5c37a; }
+
+.glance-item { spacing: 8px; }
+.glance-controls { spacing: 0; }
+.glance-iconic { spacing: 4px; } /* an icon with a number beside it */
+.glance-badge { font-size: 8.25pt; color: #b9a7ff; }
+
+/* Now playing: a fixed width so the bar never shifts; quiet when idle */
+.glance-media { width: 256px; spacing: 4px; }
+.glance-art { icon-size: 32px; color: rgba(232, 230, 240, 0.6); }
+.glance-clip { max-width: 136px; }
+.glance-media.glance-idle .glance-value { color: rgba(232, 230, 240, 0.6); }
+.glance-media.glance-idle .glance-art { color: rgba(232, 230, 240, 0.35); }
+
+/* Meters: a caption and its reading on one baseline, a thin bar underneath */
+.glance-meters { spacing: 12px; }
+.glance-barstat { spacing: 3px; min-width: 50px; }
+.glance-barstat-top { spacing: 6px; }
+.glance-focus { min-width: 72px; }
+.glance-focus.glance-running .glance-value { color: #b9a7ff; }
+.glance-bar-track { height: 3px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.10); }
+.glance-bar-fill { border-radius: 2px; background-color: rgba(232, 230, 240, 0.7); }
+.glance-focus .glance-bar-fill { background-color: #b9a7ff; }
+.glance-warn .glance-bar-fill { background-color: #f5c37a; }
+.glance-crit .glance-bar-fill { background-color: #ff8a8a; }
+.glance-num.glance-crit { color: #ff8a8a; }
+
+/* Strips: one thin upright bar per GPU or AI limit, a gap between machines */
+.glance-strip { spacing: 2px; }
+.glance-strip-bar { width: 6px; height: 22px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.10); }
+.glance-strip-bar.glance-offline { background-color: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(255, 255, 255, 0.2); }
+.glance-strip-fill { border-radius: 2px; background-color: rgba(232, 230, 240, 0.7); }
+.glance-strip-fill.glance-idle { background-color: #b9a7ff; }
+.glance-strip-fill.glance-warn { background-color: #f5c37a; }
+.glance-strip-fill.glance-crit { background-color: #ff8a8a; }
+.glance-strip-gap { width: 6px; }
+
+/* Apps: monochrome, lit on hover and when focused. The icon is centred like
+   every other; the dot sits under it. A wider purple dot marks the focused app. */
+.glance-apps { spacing: 2px; }
+.glance-app { min-width: 18px; padding: 0 6px; }
+.glance-app.glance-focused { background-color: rgba(255, 255, 255, 0.10); }
+.glance-dot { width: 4px; height: 3px; border-radius: 2px; margin-bottom: 2px; }
+.glance-running .glance-dot { background-color: rgba(232, 230, 240, 0.6); }
+.glance-focused .glance-dot { width: 12px; background-color: #b9a7ff; }
+.glance-others { font-size: 10.5pt; color: rgba(232, 230, 240, 0.6); }
+.glance-others:hover { color: #e8e6f0; }
+
+/* Fixed, so the bar doesn't shift with every reading */
+.glance-net { width: 76px; padding-left: 4px; }
+.glance-aside { padding-left: 12px; }
+
+/* The day button: the weather, then the time over the date */
+.glance-clock-box { spacing: 12px; }
+.glance-clock-box .glance-item { spacing: 6px; }
+.glance-weather-icon { icon-size: 20px; color: rgba(232, 230, 240, 0.8); }
+
 /* The floating style: a rounded, see-through bar with tighter contents */
 .glance-island.glance-floating {
     background-color: rgba(22, 22, 29, 0.84);
@@ -24,87 +123,15 @@
     padding: 3px 10px;
 }
 .glance-floating .glance-spacer-line { height: 16px; }
-.glance-floating .glance-tile { spacing: 6px; }
-.glance-floating .glance-system { spacing: 8px; }
-.glance-floating .glance-barstat { min-width: 42px; }
-.glance-floating .glance-focus { min-width: 52px; }
-.glance-floating .glance-media { width: 240px; }
-/* Fixed, so the whole bar doesn't shift with every speed reading */
-.glance-floating .glance-net { width: 72px; }
-
-.glance-item { spacing: 8px; }
-
-/* Segments separated by hairlines, not boxes */
-/* Sections, and the spacers between them: each spacer takes an equal share of
-   the spare room, with a hairline down its middle. */
-.glance-tile { spacing: 10px; }
-.glance-spacer { min-width: 14px; }
-.glance-spacer-line { width: 1px; height: 22px; background-color: rgba(255, 255, 255, 0.08); }
-
-.glance-button { border-radius: 8px; padding: 2px 6px; }
-.glance-button:hover,
-.glance-button:focus { background-color: rgba(255, 255, 255, 0.07); }
-.glance-button:active { background-color: rgba(255, 255, 255, 0.12); }
-
-/* Type */
-.glance-num { font-family: IBM Plex Mono; font-feature-settings: "tnum"; }
-.glance-big { font-size: 14pt; font-weight: 500; }
-.glance-value { font-size: 10pt; font-weight: 500; }
-.glance-caption { font-size: 8.5pt; color: rgba(232, 230, 240, 0.5); }
-.glance-time { font-family: IBM Plex Mono; font-size: 13pt; font-weight: 500; }
-.glance-accent { color: #b9a7ff; }
-.glance-clip { max-width: 130px; }
-
-.glance-todo-done { color: rgba(232, 230, 240, 0.4); text-decoration: line-through; }
-.glance-stat-caption { font-size: 7.5pt; color: rgba(232, 230, 240, 0.5); }
-.glance-system { spacing: 12px; }
-
-/* Bar meters: caption and value, thin bar underneath */
-.glance-barstat { spacing: 4px; min-width: 46px; }
-.glance-barstat-top { spacing: 6px; }
-.glance-bar-value { font-size: 8.5pt; }
-/* Left-side readouts: focus countdown and todos */
-.glance-focus { min-width: 58px; }
-.glance-focus .glance-bar-value { font-size: 10pt; }
-.glance-focus.glance-running .glance-bar-value { color: #b9a7ff; }
-.glance-bar-track {
-    height: 3px;
-    border-radius: 2px;
-    background-color: rgba(255, 255, 255, 0.10);
-}
-.glance-bar-fill { border-radius: 2px; background-color: #b9a7ff; }
-.glance-warn .glance-bar-fill { background-color: #f5c37a; }
-.glance-crit .glance-bar-fill { background-color: #ff8a8a; }
-
-/* GPU strip: one thin bar per GPU, a gap between machines */
-.glance-gpu-strip { spacing: 2px; }
-.glance-gpu-bar {
-    width: 6px;
-    height: 22px;
-    border-radius: 2px;
-    background-color: rgba(255, 255, 255, 0.10);
-}
-.glance-gpu-bar.glance-offline { background-color: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(255, 255, 255, 0.2); }
-.glance-gpu-fill { border-radius: 2px; background-color: rgba(232, 230, 240, 0.75); }
-.glance-gpu-fill.glance-idle { background-color: #b9a7ff; }
-.glance-gpu-fill.glance-crit { background-color: #ff8a8a; }
-.glance-gpu-gap { width: 6px; }
-.glance-card-title { font-weight: 500; }
-.glance-warn .glance-value { color: #f5c37a; }
-.glance-crit .glance-value,
-.glance-crit.glance-num { color: #ff8a8a; }
-
-/* Weather, media, buttons */
-.glance-weather-icon { icon-size: 20px; color: rgba(232, 230, 240, 0.8); }
-.glance-art { icon-size: 28px; }
-.glance-controls { spacing: 2px; }
-.glance-icon-button { border-radius: 8px; padding: 5px; color: rgba(232, 230, 240, 0.75); }
-.glance-icon-button StIcon { icon-size: 16px; }
-.glance-icon-button:hover { background-color: rgba(255, 255, 255, 0.08); color: #e8e6f0; }
-/* A service that's connected (Tailscale up, Drive mounted, Bluetooth device on) */
-.glance-icon-button.glance-active { color: #b9a7ff; }
-/* Something deliberately switched off (Do Not Disturb, mic muted) */
-.glance-icon-button.glance-on { background-color: rgba(245, 195, 122, 0.16); color: #f5c37a; }
+.glance-floating .glance-tile { spacing: 2px; }
+.glance-floating .glance-meters { spacing: 8px; }
+.glance-floating .glance-barstat { min-width: 46px; }
+.glance-floating .glance-focus { min-width: 70px; }
+.glance-floating .glance-media { width: 244px; }
+.glance-floating .glance-clip { max-width: 120px; }
+.glance-floating .glance-button { padding: 0 6px; }
+.glance-floating .glance-icon-button { padding: 0 6px; }
+.glance-floating .glance-app { padding: 0 4px; }
 
 /* Alert pill: the one thing worth knowing right now */
 .glance-alert {
@@ -117,7 +144,7 @@
 }
 .glance-alert.glance-crit { border-color: rgba(255, 138, 138, 0.6); color: #ff8a8a; }
 .glance-alert-box { spacing: 8px; }
-.glance-alert-label { font-size: 9pt; font-weight: 500; max-width: 480px; }
+.glance-alert-label { font-size: 9.75pt; font-weight: 500; max-width: 480px; }
 .glance-alert StIcon { icon-size: 14px; }
 
 .glance-tooltip {
@@ -126,66 +153,131 @@
     border-radius: 8px;
     padding: 6px 10px;
     color: #e8e6f0;
-    font-size: 9pt;
+    font-size: 9.75pt;
 }
 
-/* Apps (the taskbar part) */
-.glance-apps { spacing: 2px; }
-.glance-app { border-radius: 8px; padding: 3px 4px; }
-.glance-app:hover,
-.glance-app:focus { background-color: rgba(255, 255, 255, 0.08); }
-.glance-app.glance-focused { background-color: rgba(255, 255, 255, 0.10); }
-/* Dot under every running app; a wider accent one under the focused app */
-.glance-dot { width: 4px; height: 4px; border-radius: 2px; margin-top: 2px; }
-.glance-running .glance-dot { background-color: rgba(232, 230, 240, 0.7); }
-.glance-focused .glance-dot { width: 12px; background-color: #b9a7ff; }
-
-.glance-net { min-width: 62px; spacing: 0; }
-/* The clock never gives up space: the time and date always fit in full. */
-.glance-clock { min-width: 70px; }
-.glance-audio { spacing: 4px; }
-.glance-note { max-width: 320px; }
-.glance-slider-value { min-width: 44px; text-align: right; }
-
-/* Main apps: monochrome icons, lit on hover and when focused */
-.glance-main-app { padding: 5px 5px 3px 5px; }
-.glance-others { padding: 4px 8px; }
-.glance-others StLabel { font-size: 9pt; color: rgba(232, 230, 240, 0.6); }
-.glance-others:hover StLabel { color: #e8e6f0; }
-
-/* Disk card: one row per drive */
-.glance-drive { spacing: 4px; min-width: 300px; }
-.glance-drive-meter { min-width: 300px; }
-.glance-drive-meter .glance-bar-track { height: 4px; }
-
-/* Now playing: a fixed width so the bar never shifts; quiet when idle */
-.glance-media { width: 256px; }
-.glance-media .glance-clip { max-width: 156px; }
-.glance-media.glance-idle .glance-value { color: rgba(232, 230, 240, 0.45); }
-.glance-media.glance-idle .glance-art { color: rgba(232, 230, 240, 0.35); }
-
-/* AI limits: bars like the GPUs, and a card with the details */
-.glance-ai-fill { border-radius: 2px; background-color: #b9a7ff; }
-.glance-ai-fill.glance-warn { background-color: #f5c37a; }
-.glance-ai-fill.glance-crit { background-color: #ff8a8a; }
-.glance-card-row { spacing: 2px; min-width: 300px; }
-.glance-card-meter { min-width: 300px; }
-.glance-card-meter .glance-bar-track { height: 4px; }
-
-/* Notifications */
-.glance-notif-count { font-size: 8.5pt; }
-
-/* Clipboard history */
-.glance-clip-list { max-height: 460px; width: 420px; }
-.glance-clip-button { border-radius: 6px; padding: 4px; }
-.glance-clip-button StIcon { icon-size: 14px; }
-.glance-clip-button:hover { background-color: rgba(128, 128, 128, 0.25); }
-.glance-clip-button.glance-active { color: #b9a7ff; }
-
-.glance-mail-count { font-size: 8.5pt; color: #b9a7ff; padding-left: 3px; }
-.glance-notif { spacing: 2px; min-width: 320px; }
+/* Menus: the bar's own surface and accent, whatever GNOME's style is */
+.glance-menu { color: #e8e6f0; }
+.glance-menu .popup-menu-content {
+    background-color: #16161d;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+.glance-menu .popup-menu-item { color: #e8e6f0; background-color: transparent; }
+.glance-menu .popup-menu-item:hover,
+.glance-menu .popup-menu-item:focus,
+.glance-menu .popup-menu-item:checked { color: #e8e6f0; background-color: rgba(255, 255, 255, 0.08); }
+.glance-menu .popup-menu-item:active { color: #e8e6f0; background-color: rgba(255, 255, 255, 0.12); }
+.glance-menu .popup-menu-item.glance-accent { color: #b9a7ff; }
+.glance-menu .popup-menu-item:insensitive { color: rgba(232, 230, 240, 0.6); }
+.glance-menu .popup-sub-menu { background-color: rgba(255, 255, 255, 0.04); }
+.glance-menu .popup-separator-menu-item .popup-separator-menu-item-separator { background-color: rgba(255, 255, 255, 0.08); }
+.glance-menu StEntry { color: #e8e6f0; background-color: rgba(255, 255, 255, 0.06); selection-background-color: #b9a7ff; selected-color: #16161d; }
+.glance-menu StEntry:hover { background-color: rgba(255, 255, 255, 0.09); }
+.glance-menu StEntry:focus { background-color: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 2px #b9a7ff !important; }
+.glance-menu StEntry StLabel.hint-text { color: rgba(232, 230, 240, 0.6); }
+/* Text in menus: the desktop's own size, and one smaller size for details */
+.glance-menu .glance-caption { font-size: 9.75pt; }
+.glance-menu .glance-card-title { font-weight: 600; color: #e8e6f0; }
+.glance-menu .glance-barstat { spacing: 5px; }
+.glance-menu .glance-barstat .glance-value { font-size: 1em; color: #e8e6f0; }
+.glance-menu .glance-bar-track { height: 4px; }
+.glance-menu .glance-card { width: 320px; spacing: 5px; }
+.glance-entry { min-width: 376px; } /* so these menus keep their width when empty */
+.glance-today .glance-entry { min-width: 0; }
+.glance-note { max-width: 290px; }
+.glance-menu .slider { min-width: 180px; }
+.glance-menu .glance-icon-button { height: 24px; padding: 0; background-color: transparent; }
+.glance-slider-value { min-width: 48px; text-align: right; }
+.glance-todo-list { max-height: 340px; max-width: 420px; }
+.glance-todo-done { color: rgba(140, 138, 150, 1); text-decoration: line-through; }
+.glance-notif { spacing: 2px; width: 320px; }
+.glance-notif-head { spacing: 12px; }
 .glance-notif-body { max-width: 320px; }
+.glance-clip-list { max-height: 460px; width: 420px; }
+.glance-mini { border-radius: 6px; padding: 4px; }
+.glance-mini StIcon { icon-size: 14px; }
+.glance-mini:hover { background-color: rgba(255, 255, 255, 0.12); }
+.glance-mini.glance-active { color: #b9a7ff; }
+.glance-menu .slider { -barlevel-background-color: rgba(255, 255, 255, 0.12); -barlevel-active-background-color: #b9a7ff; }
+.glance-menu .toggle-switch:checked { background-image: url("icons/toggle-on.svg"); }
 
-/* Last, so they win over the plain styles above */
-.glance-floating .glance-icon-button { padding: 5px 3px; }
-.glance-floating .glance-main-app { padding: 5px 3px 3px 3px; }
+/* The big panels: the day and the machine. Three columns of 244, 256 and 256 px inside cards with 14 px
+   of padding and 8 px between them; the strip on top keeps to the same columns,
+   so its gaps are 14 + 8 + 14. */
+.glance-panel { spacing: 8px; padding: 2px 8px; }
+.glance-panel-columns { spacing: 8px; }
+.glance-panel-card { spacing: 6px; padding: 12px 14px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.04); }
+.glance-panel-strip { spacing: 36px; }
+.glance-today-headline { width: 244px; }
+.glance-today-now { width: 256px; spacing: 12px; }
+.glance-today-month { width: 244px; }
+.glance-today-plan, .glance-today-todos { width: 256px; }
+.glance-today-date { font-size: 15pt; font-weight: 600; }
+.glance-today-icon { icon-size: 32px; color: rgba(232, 230, 240, 0.8); }
+.glance-today-temp { font-size: 19.5pt; font-weight: 500; }
+.glance-sun { spacing: 2px; }
+.glance-sun-arc { height: 36px; }
+.glance-panel-title { font-weight: 600; }
+.glance-pill { height: 20px; padding: 0 8px; border-radius: 6px; font-size: 9.75pt; background-color: rgba(255, 255, 255, 0.08); }
+.glance-pill:hover, .glance-pill:focus { background-color: rgba(255, 255, 255, 0.16); }
+.glance-pill.glance-ask { color: #16161d; background-color: #ff8a8a; }
+.glance-pill.glance-ask:hover, .glance-pill.glance-ask:focus { background-color: #ffa3a3; }
+.glance-link { border-radius: 6px; }
+.glance-link:hover, .glance-link:focus { color: #b9a7ff; }
+.glance-panel-line { height: 1px; background-color: rgba(255, 255, 255, 0.08); }
+.glance-panel-list { spacing: 0; }
+.glance-panel-row { spacing: 8px; min-height: 22px; }
+.glance-today-time { min-width: 56px; }
+.glance-today-degrees { min-width: 34px; text-align: right; }
+.glance-today-todos .glance-todo-list { max-height: 146px; }
+.glance-today-todos .popup-menu-item { padding: 4px 0; }
+.glance-today-todos StEntry { padding: 6px 9px; }
+
+/* The machine panel */
+.glance-panel-first { width: 244px; }
+.glance-panel-other { width: 256px; }
+.glance-panel .glance-bar-track { margin: 2px 0 3px 0; }
+.glance-chart { width: 256px; spacing: 6px; }
+.glance-chart.glance-panel-first { width: 244px; }
+.glance-chart-area { height: 36px; }
+.glance-modes { spacing: 2px; padding: 2px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.06); }
+.glance-mode { height: 26px; padding: 0 6px; border-radius: 6px; font-size: 9.75pt; }
+.glance-mode:hover, .glance-mode:focus { background-color: rgba(255, 255, 255, 0.08); }
+.glance-mode:checked { color: #16161d; background-color: #b9a7ff; }
+.glance-panel-blocks { spacing: 6px; } /* a GPU with its programs, a drive, a list */
+.glance-gpu-temp { min-width: 28px; text-align: right; }
+.glance-app-cpu { min-width: 30px; text-align: right; }
+.glance-app-memory { min-width: 60px; text-align: right; }
+.glance-mini-space { width: 22px; }
+
+/* The apps panel: three columns of 196 px, and room for the scroll bar */
+.glance-launcher { padding: 10px; }
+.glance-launcher-list { width: 608px; height: 368px; }
+.glance-launcher-sections { spacing: 8px; }
+.glance-launcher-title { padding: 4px 8px 6px 8px; }
+.glance-launcher-row { spacing: 4px; padding-bottom: 2px; }
+.glance-launcher-app { width: 180px; height: 34px; padding: 0 8px; border-radius: 8px; }
+.glance-launcher-app:hover { background-color: rgba(255, 255, 255, 0.08); }
+.glance-launcher-app.glance-selected { background-color: rgba(255, 255, 255, 0.14); }
+
+/* GNOME's month, in the same colours */
+.glance-today .calendar .calendar-month-header .calendar-month-label { color: #e8e6f0 !important; background-color: transparent; font-weight: 600; }
+.glance-today .calendar .calendar-month-header .pager-button { color: #e8e6f0; background-color: transparent; }
+.glance-today .calendar .calendar-month-header .pager-button:hover { background-color: rgba(255, 255, 255, 0.08); }
+.glance-today .calendar .calendar-day-heading { color: rgba(232, 230, 240, 0.6); background-color: transparent; }
+.glance-today .calendar .calendar-day { color: #e8e6f0; background-color: transparent; }
+.glance-today .calendar .calendar-day.calendar-weekend { color: rgba(232, 230, 240, 0.6); }
+.glance-today .calendar .calendar-day.calendar-other-month { color: rgba(232, 230, 240, 0.25); }
+.glance-today .calendar .calendar-day:hover { background-color: rgba(255, 255, 255, 0.08); }
+.glance-today .calendar .calendar-day:selected { background-color: rgba(185, 167, 255, 0.25); }
+.glance-today .calendar .calendar-day:focus,
+.glance-today .calendar .calendar-month-header .pager-button:focus { box-shadow: inset 0 0 0 2px #b9a7ff !important; }
+.glance-today .calendar .calendar-day.calendar-today { color: #16161d; background-color: #b9a7ff; font-weight: 600; }
+.glance-today .calendar .calendar-day.calendar-day-with-events { background-image: url("resource:///org/gnome/shell/theme/calendar-today.svg") !important; }
+.glance-today .calendar .calendar-day.calendar-today.calendar-day-with-events { background-image: url("resource:///org/gnome/shell/theme/calendar-today-light.svg") !important; }
+.glance-today .calendar .calendar-month-header .calendar-month-label { padding: 3px 0; }
+.glance-today .calendar .calendar-month-header .pager-button { width: 28px; height: 28px; min-height: 0; }
+.glance-today .calendar .calendar-day-heading { margin: 1px; padding: 2px; font-size: 8.25pt; }
+.glance-today .calendar .calendar-day { width: 30px; height: 30px; margin: 1px 2px; font-size: 9pt; }

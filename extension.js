@@ -12,13 +12,13 @@ import {AppsWidget} from './widgets/apps.js';
 import {AudioWidget} from './widgets/audio.js';
 import {BluetoothWidget} from './widgets/bluetooth.js';
 import {ClockWidget} from './widgets/clock.js';
-import {DayWidget} from './widgets/day.js';
 import {DriveWidget} from './widgets/drive.js';
 import {FoldersWidget} from './widgets/folders.js';
 import {GpuWidget} from './widgets/gpu.js';
 import {MediaWidget} from './widgets/media.js';
 import {NetworkWidget} from './widgets/network.js';
 import {NotesWidget} from './widgets/notes.js';
+import {MachinePanel} from './widgets/machine.js';
 import {MailWidget} from './widgets/mail.js';
 import {NotificationsWidget} from './widgets/notifications.js';
 import {PomodoroWidget} from './widgets/pomodoro.js';
@@ -37,21 +37,20 @@ import {WeatherWidget} from './widgets/weather.js';
 // naming the same section share it; sections run left to right in this order,
 // with the bar's spare room shared evenly between them.
 const WIDGETS = [
-    // Left: music, then what you're working on
+    // Left: your session, to read at a glance
     ['media', 'media', MediaWidget],
     ['pomodoro', 'focus', PomodoroWidget],
-    ['todos', 'work', TodosWidget],
-    ['notes', 'work', NotesWidget],
-    ['terminal', 'work', TerminalWidget],
-    ['screenshot', 'work', ScreenshotWidget],
-    ['clipboard', 'work', ClipboardWidget],
-    ['folders', 'work', FoldersWidget],
-    ['drive', 'work', DriveWidget],
-    ['mail', 'mail', MailWidget],
-    // Towards the centre: your main apps, other open apps, all apps
-    ['apps', 'launch', AppsWidget],
-    // Right: the system, from AI limits out to the clock, power in the corner
     ['ai', 'ai', AiWidget],
+    // Centre: what you click most, with your apps in the middle of the screen
+    ['notes', 'tools', NotesWidget],
+    ['terminal', 'tools', TerminalWidget],
+    ['screenshot', 'tools', ScreenshotWidget],
+    ['clipboard', 'tools', ClipboardWidget],
+    ['folders', 'tools', FoldersWidget],
+    ['drive', 'tools', DriveWidget],
+    ['mail', 'mail', MailWidget],
+    ['apps', 'launch', AppsWidget],
+    // Right: the machine, then your day out to the clock, power in the corner
     ['gpu', 'compute', GpuWidget],
     ['system', 'compute', SystemWidget],
     ['storage', 'compute', StorageWidget],
@@ -60,9 +59,9 @@ const WIDGETS = [
     ['bluetooth', 'connections', BluetoothWidget],
     ['audio', 'controls', AudioWidget],
     ['toggles', 'controls', TogglesWidget],
+    ['todos', 'controls', TodosWidget],
     ['notifications', 'controls', NotificationsWidget],
-    ['weather', 'weather', WeatherWidget],
-    ['day', 'time', DayWidget],
+    ['weather', 'time', WeatherWidget],
     ['clock', 'time', ClockWidget],
     ['power', 'power', PowerWidget],
 ];
@@ -186,8 +185,8 @@ class Dock {
             return;
         const node = this._island.get_theme_node();
         const gap = node.get_length('spacing');
-        const bar = this._floating
-            ? this.actor.width - 2 * FLOAT_GAP * this._theme.scale_factor : this._island.width;
+        // Not the island's own width: that's what it would like while a new layout is due.
+        const bar = this.actor.width - (this._floating ? 2 * FLOAT_GAP * this._theme.scale_factor : 0);
         const width = bar - node.get_horizontal_padding() - 2 * gap;
         const natural = actor => actor.get_preferred_width(-1)[1];
         const others = [...this._tiles.values()].reduce((sum, t) => sum + natural(t), 0) - natural(apps);
@@ -326,6 +325,7 @@ class Dock {
     }
 
     _rebuild() {
+        this._machine?.destroy();
         this._widgets.forEach(w => w.destroy());
         this._widgets = [];
         this._island.destroy_all_children(); // sections and spacers
@@ -344,6 +344,8 @@ class Dock {
             barTop: () => this._barTop, // where the bar starts (it can sit above a dock)
             use12h: this._iface.get_string('clock-format') === '12h',
         };
+        // The GPU, CPU and memory, and disk meters share one button and panel
+        this._machine = ctx.machine = new MachinePanel(ctx);
         for (const [key, section, WidgetClass] of WIDGETS) {
             if (!this._settings.get_boolean(`show-${key}`))
                 continue;
@@ -357,7 +359,10 @@ class Dock {
                     this._tiles.set(section, box);
                     this._island.add_child(box);
                 }
-                this._tiles.get(section).add_child(widget.actor);
+                widget.actor.y_align = Clutter.ActorAlign.CENTER; // every widget on the bar's centre line
+                const actor = section === 'compute' ? ctx.machine.actor : widget.actor;
+                if (!actor.get_parent())
+                    this._tiles.get(section).add_child(actor);
                 this._widgets.push(widget);
             } catch (e) {
                 console.error(`[Glance Dock] could not start the ${key} widget:`, e);
@@ -408,6 +413,7 @@ class Dock {
         this._iface.disconnect(this._ifaceId);
         Main.layoutManager.disconnect(this._monitorsId);
         this._theme.disconnect(this._scaleId);
+        this._machine?.destroy();
         this._widgets.forEach(w => w.destroy());
         this._widgets = [];
         Main.layoutManager.removeChrome(this._alertBin);

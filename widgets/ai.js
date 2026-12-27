@@ -29,10 +29,10 @@ export class AiWidget extends Widget {
         this._cancellable = new Gio.Cancellable();
 
         const box = new St.BoxLayout({style_class: 'glance-item'});
-        box.add_child(new St.Label({text: 'ai', style_class: 'glance-stat-caption', y_align: Clutter.ActorAlign.CENTER}));
-        this._strip = new St.BoxLayout({style_class: 'glance-gpu-strip', y_align: Clutter.ActorAlign.CENTER});
+        box.add_child(new St.Label({text: 'ai', style_class: 'glance-caption glance-beside', y_align: Clutter.ActorAlign.CENTER}));
+        this._strip = new St.BoxLayout({style_class: 'glance-strip', y_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._strip);
-        this._summary = new St.Label({style_class: 'glance-num glance-accent', y_align: Clutter.ActorAlign.CENTER});
+        this._summary = new St.Label({style_class: 'glance-value glance-num', y_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._summary);
         this.actor = new St.Button({style_class: 'glance-button', child: box, can_focus: true, visible: false});
         this._menu = addPopup(this.actor, () => this._fillMenu());
@@ -164,15 +164,16 @@ export class AiWidget extends Widget {
         }
         for (const r of this._rows) {
             const item = new PopupMenu.PopupBaseMenuItem({reactive: false});
-            const box = vbox({style_class: 'glance-card-row', x_expand: true});
+            const box = vbox({style_class: 'glance-card', x_expand: true});
             const meter = new BarStat(r.what);
             meter.set(r.fraction, r.value, r.level);
-            meter.actor.add_style_class_name('glance-card-meter');
+            meter.caption.style_class = 'glance-card-title';
             box.add_child(meter.actor);
-            for (const note of r.notes)
-                box.add_child(new St.Label({text: note, style_class: 'glance-caption'}));
-            if (r.stale)
-                box.opacity = 150;
+            for (const note of r.notes) {
+                const line = new St.Label({text: note, style_class: 'glance-caption'});
+                line.clutter_text.line_wrap = true;
+                box.add_child(line);
+            }
             item.add_child(box);
             this._menu.addMenuItem(item);
         }
@@ -209,8 +210,8 @@ export class AiWidget extends Widget {
 // it's a remembered reading.
 function limitBar(row) {
     // As in lib/bar.js: the fill must expand to sit at the bottom, the track must not.
-    const track = new St.Widget({style_class: 'glance-gpu-bar', layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: false});
-    const fill = new St.Widget({style_class: 'glance-ai-fill', y_align: Clutter.ActorAlign.END, x_expand: true, y_expand: true});
+    const track = new St.Widget({style_class: 'glance-strip-bar', layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: false});
+    const fill = new St.Widget({style_class: 'glance-strip-fill', y_align: Clutter.ActorAlign.END, x_expand: true, y_expand: true});
     if (row.level !== 'ok')
         fill.add_style_class_name(`glance-${row.level}`);
     track.add_child(fill);

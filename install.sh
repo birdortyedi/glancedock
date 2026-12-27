@@ -8,7 +8,7 @@ DEST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID"
 rm -rf "$DEST"
 mkdir -p "$DEST"
 cp -r "$SRC"/metadata.json "$SRC"/extension.js "$SRC"/prefs.js "$SRC"/stylesheet.css \
-      "$SRC"/lib "$SRC"/widgets "$SRC"/helpers "$SRC"/schemas "$SRC"/terminal "$DEST"/
+      "$SRC"/lib "$SRC"/icons "$SRC"/widgets "$SRC"/helpers "$SRC"/schemas "$SRC"/terminal "$DEST"/
 glib-compile-schemas "$DEST/schemas"
 chmod +x "$DEST/helpers/ai_usage.py"
 

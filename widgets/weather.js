@@ -22,6 +22,8 @@ const CONDITIONS = [
     [99, 'Thunderstorm', 'weather-storm-symbolic'],
 ];
 
+const describe = code => CONDITIONS.find(c => code <= c[0]) ?? CONDITIONS[0];
+
 // Current weather from Open-Meteo (free, no account). The city comes from
 // preferences, or from the system time zone (Europe/Istanbul → Istanbul).
 export class WeatherWidget extends Widget {
@@ -31,8 +33,11 @@ export class WeatherWidget extends Widget {
         this._cancellable = new Gio.Cancellable();
         this._place = null;
         this._summary = 'Loading weather…';
+        this.report = null; // what the clock's panel shows, once loaded
+        ctx.weather = this;
 
-        this.actor = new St.BoxLayout({style_class: 'glance-item glance-weather'});
+        // The clock takes this into its button; without a clock it stands alone.
+        this.actor = new St.BoxLayout({style_class: 'glance-item'});
         this._icon = new St.Icon({
             icon_name: 'weather-few-clouds-symbolic',
             style_class: 'glance-weather-icon',
@@ -92,19 +97,32 @@ export class WeatherWidget extends Widget {
             const {lat, lon, name} = this._place;
             const data = await this._getJson(
                 `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-                '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min' +
-                `&forecast_days=1&timezone=auto${fahrenheit ? '&temperature_unit=fahrenheit' : ''}`);
+                '&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=weather_code,sunrise,sunset,temperature_2m_max,temperature_2m_min' +
+                `&forecast_days=6&timezone=auto${fahrenheit ? '&temperature_unit=fahrenheit' : ''}`);
             if (!this.actor)
                 return;
 
-            const code = data.current.weather_code;
-            const [, label, dayIcon, nightIcon] = CONDITIONS.find(c => code <= c[0]) ?? CONDITIONS[0];
+            const [, label, dayIcon, nightIcon] = describe(data.current.weather_code);
             const temp = Math.round(data.current.temperature_2m);
-            const high = Math.round(data.daily.temperature_2m_max[0]);
-            const low = Math.round(data.daily.temperature_2m_min[0]);
+            // The city's own clock times, without an offset: make them real moments.
+            const moment = text => new Date(Date.parse(`${text}Z`) - data.utc_offset_seconds * 1000);
+            const days = data.daily.time.map((date, i) => ({
+                date,
+                sunrise: moment(data.daily.sunrise[i]),
+                sunset: moment(data.daily.sunset[i]),
+                icon: describe(data.daily.weather_code[i])[2],
+                high: Math.round(data.daily.temperature_2m_max[i]),
+                low: Math.round(data.daily.temperature_2m_min[i]),
+            }));
+            const [{high, low}] = days;
             this._icon.icon_name = data.current.is_day ? dayIcon : nightIcon ?? dayIcon;
             setText(this._temp, `${temp}°`);
+            this._temp.style_class = 'glance-big glance-num';
             this._summary = `${label} in ${name}\nHigh ${high}°, low ${low}°`;
+            this.report = {
+                name, label, temp, days, icon: this._icon.icon_name,
+                feels: Math.round(data.current.apparent_temperature),
+            };
         } catch (e) {
             if (e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 return;
@@ -131,7 +149,13 @@ export class WeatherWidget extends Widget {
             return;
         this._icon.icon_name = 'weather-severe-alert-symbolic';
         setText(this._temp, short);
+        this._temp.style_class = 'glance-caption'; // a word, not a reading
         this._summary = long;
+        this.report = null;
+    }
+
+    get summary() {
+        return this._summary;
     }
 
     destroy() {
