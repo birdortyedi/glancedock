@@ -24,6 +24,8 @@ const SHOWN_FOLDERS = 4;
 const KEPT = 150; // readings in the charts: five minutes, one every 2 s
 const HOME = GLib.get_home_dir();
 const TRASH = `${GLib.get_user_data_dir()}/Trash/files`;
+// The system's own: Anaconda's, often first on the PATH, can't reach the trash.
+const GIO = GLib.file_test('/usr/bin/gio', GLib.FileTest.IS_EXECUTABLE) ? '/usr/bin/gio' : 'gio';
 const FOLDERS = `${GLib.get_user_cache_dir()}/glancedock/folders.json`;
 const POWER = 'net.hadess.PowerProfiles';
 const POWER_MODES = [['power-saver', 'Saver'], ['balanced', 'Balanced'], ['performance', 'Performance']];
@@ -467,7 +469,7 @@ export class MachinePanel {
             const size = label(formatSize(this._trash), 'glance-num');
             list.add_child(row(label('Trash', ''), size,
                 askingButton('Empty', 'Delete what’s in the trash for good', 'Delete for good?', () => {
-                    run(['gio', 'trash', '--empty'], (_out, ok) => {
+                    run([GIO, 'trash', '--empty'], (_out, ok) => {
                         if (!ok)
                             Main.notify('Couldn’t empty the trash', 'Try it from Files.');
                         this._checkTrash();
@@ -477,10 +479,10 @@ export class MachinePanel {
     }
 
     _checkTrash() {
-        run(['du', '-sk', TRASH], out => {
-            // An empty folder still takes a few kB itself.
-            const size = Number(out?.split('\t')[0] ?? 0) * 1024;
-            const trash = size > 64 * 1024 ? size : 0;
+        // Without the folder's own size, which stays at its largest ever (megabytes) when emptied.
+        run(['sh', '-c', 'cd "$0" && du -sk . && stat -c %b .', TRASH], out => {
+            const [total, , own] = (out ?? '').split(/\s+/).map(Number);
+            const trash = Math.max(0, total * 1024 - own * 512) || 0;
             if (trash !== this._trash) {
                 this._trash = trash;
                 if (this.isOpen)
