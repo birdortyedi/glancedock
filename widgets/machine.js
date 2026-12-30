@@ -437,7 +437,7 @@ export class MachinePanel {
             block.add_child(meter.actor);
             list.add_child(block);
         };
-        drives().forEach(d => drive(d.path === '/' ? 'Disk' : d.path.split('/').pop(), d));
+        drives().forEach(d => drive(d.name, d));
         for (const m of this.gpus?.machines ?? []) {
             if (!m.local && m.disk && !m.offline)
                 drive(`Disk on ${m.name}`, m.disk);

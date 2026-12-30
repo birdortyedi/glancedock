@@ -1,11 +1,12 @@
 import Gio from 'gi://Gio';
 
 import {BarStat} from '../lib/bar.js';
-import {formatSize} from '../lib/usage.js';
+import {driveName, formatSize} from '../lib/usage.js';
 import {levelFor, readText} from '../lib/utils.js';
 import {Widget} from '../lib/widget.js';
 
-// The fullest real drive as a meter.
+// How full the main disk is, as a meter; the other drives are in the hover text
+// and the machine panel.
 export class StorageWidget extends Widget {
     constructor(ctx) {
         super(ctx);
@@ -18,20 +19,26 @@ export class StorageWidget extends Widget {
 
     _update() {
         this._drives = drives();
-        const top = this._drives[0];
-        this.actor.visible = Boolean(top);
-        if (!top)
-            return;
-        this._stat.set(top.used, String(Math.round(top.used * 100)), levelFor(top.used));
-        this._stat.caption.text = top.path === '/' ? 'disk' : top.path.split('/').pop();
+        const main = this._drives.find(d => d.path === '/');
+        this.actor.visible = Boolean(main);
+        if (main)
+            this._stat.set(main.used, String(Math.round(main.used * 100)), levelFor(main.used));
     }
 }
 
 function summary(d) {
-    return `${formatSize(d.free)} free on ${d.path === '/' ? 'the disk' : d.path}`;
+    return `${formatSize(d.free)} free on ${d.path === '/' ? 'the disk' : d.name}`;
 }
 
-// Real drives, fullest first.
+// What a drive is, from the disk its partition sits on.
+function describe(dev, path) {
+    const block = `/sys/class/block/${dev.split('/').pop()}`;
+    const is = file => readText(`${block}/../${file}`)?.trim() === '1';
+    const kind = is('removable') ? 'USB drive' : is('queue/rotational') ? 'hard drive' : 'SSD';
+    return driveName(path, Number(readText(`${block}/size`)) * 512, kind);
+}
+
+// Real drives: the main disk, then the fullest first.
 export function drives() {
     return mounts().map(({dev, path}) => {
         try {
@@ -39,11 +46,11 @@ export function drives() {
                 .query_filesystem_info('filesystem::size,filesystem::free', null);
             const size = info.get_attribute_uint64('filesystem::size');
             const free = info.get_attribute_uint64('filesystem::free');
-            return size ? {dev, path, size, free, used: 1 - free / size} : null;
+            return size ? {name: path === '/' ? 'Disk' : describe(dev, path), path, free, used: 1 - free / size} : null;
         } catch {
             return null;
         }
-    }).filter(Boolean).sort((a, b) => b.used - a.used);
+    }).filter(Boolean).sort((a, b) => (b.path === '/') - (a.path === '/') || b.used - a.used);
 }
 
 // Mount points of real block devices, one per device, skipping boot and snap mounts.

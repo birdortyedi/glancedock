@@ -1,6 +1,6 @@
 // Run with: gjs -m helpers/test_usage.js
 import GLib from 'gi://GLib';
-import {formatSize, parseFolders, parseGpus, programName, stopCommand} from '../lib/usage.js';
+import {driveName, formatSize, parseFolders, parseGpus, programName, stopCommand} from '../lib/usage.js';
 
 let failed = 0;
 function check(name, got, want) {
@@ -38,6 +38,14 @@ check('short answer', [short.gpus.length, short.disk], [2, null]);
 
 check('folders', parseFolders('5\t/home/me/a\n20\t/home/me/b c\n25\t/home/me\n', '/home/me').map(f => [f.name, f.size]), [['b c', 20480], ['a', 5120]]);
 check('sizes', [91 * 1024 ** 2, 1.25 * 1024 ** 3, 167.4 * 1024 ** 3, 1023.9 * 1024 ** 3, 0].map(formatSize), ['91 MB', '1.3 GB', '167 GB', '1.0 TB', '0 kB']);
+check('drive names', [
+    ['/media/me/BA1C14691C142345', 1000186314752, 'hard drive'],
+    ['/media/me/e5042b8f-ca5e-4a22-ac68-7e69ff648bc4', 1000203091968, 'SSD'],
+    ['/media/me/3133-E6CE', 31.9e9, 'USB drive'],
+    ['/media/me/Data', 1e12, 'SSD'],
+    ['/media/me/DEADBEEF', 2.5e12, 'SSD'],
+    ['/media/me/BA1C14691C1423451', 2.5e12, 'SSD'],
+].map(d => driveName(...d)), ['1 TB hard drive', '1 TB SSD', '32 GB USB drive', 'Data', 'DEADBEEF', '2.5 TB SSD']);
 
 // Stopping, on two throwaway sleeps: the wrong command line must not match.
 const [pid] = run('sleep 61.5 >/dev/null 2>&1 & echo $!');

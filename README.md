@@ -137,7 +137,7 @@ Click the GPU, CPU, memory and disk meters, which are one button, to open it:
 - **Power mode**: Saver, Balanced or Performance, as in GNOME's settings.
 - **GPUs**: load, memory and temperature of every GPU, here and on your remote machines, and the programs running on it. You can stop your own programs; other people's only show who runs them and for how long. The bell tells you once when a GPU frees up on that machine. For a remote machine there are also buttons to open a terminal on it and to copy `ssh <machine>`.
 - **Apps**: the heaviest ones, each counted with all its processes, so a browser is one line. CPU is the share of the whole computer. The cross asks the app to quit, as closing its windows would.
-- **Disk**: free space here and on the remote machines, your largest folders (click one to open it), and the trash. Finding the largest folders takes up to a minute, so it runs only when you press **Measure** and the result is kept.
+- **Disk**: free space on every connected drive and on the remote machines, your largest folders (click one to open it), and the trash. Finding the largest folders takes up to a minute, so it runs only when you press **Measure** and the result is kept.
 
 Stopping, quitting and emptying the trash ask first: click once, then click the red question within four seconds.
 
